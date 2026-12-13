@@ -2175,8 +2175,7 @@ fn urlencoding_simple(value: &str) -> String { value.replace('%', "%25").replace
 
 fn catalog_document_identity_valid(html: &str, document_id: &str, profile: &Value) -> bool {
     // A response is accepted only when it carries an authoritative identity
-    // for the requested publication. Do not treat a page with no identity as a
-    // successful match, and parse input attributes independent of their order.
+    // for the requested publication. Parse input attributes independent of order.
     let input_re = regex::Regex::new(r"(?is)<input\b[^>]*>").unwrap();
     let input_identity = input_re.find_iter(html).find_map(|tag| {
         let tag = tag.as_str();
@@ -2184,12 +2183,12 @@ fn catalog_document_identity_valid(html: &str, document_id: &str, profile: &Valu
         if !id.eq_ignore_ascii_case("docId") { return None; }
         html_attribute(tag, &["value"])
     });
-    let url_re = regex::Regex::new(r#"(?i)/d/[^/]+/[^/]+/(?P<id>\\d+)(?:#p\\d+|[?#]|["'])"#).unwrap();
+    let url_re = regex::Regex::new(r#"(?i)/d/[^/]+/[^/]+/(?P<id>\d+)(?:#p\d+|[?#]|["'])"#).unwrap();
     let url_identity = url_re.captures(html).and_then(|caps| caps.name("id")).map(|value| value.as_str().to_string());
     let identity = input_identity.or(url_identity);
     if identity.as_deref() != Some(document_id) { return false; }
 
-    let lang = regex::Regex::new(r#"(?is)<html\\b[^>]*\\blang\\s*=\\s*[\"'](?P<lang>[A-Za-z-]+)"#).unwrap();
+    let lang = regex::Regex::new(r#"(?is)<html\b[^>]*\blang\s*=\s*["'](?P<lang>[A-Za-z-]+)"#).unwrap();
     if let Some(caps) = lang.captures(html) {
         let actual = caps.name("lang").unwrap().as_str().to_lowercase();
         let expected = profile.get("jwPath").and_then(Value::as_str).unwrap_or("").to_lowercase();
