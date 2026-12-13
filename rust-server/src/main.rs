@@ -2172,7 +2172,6 @@ fn urlencoding_simple(value: &str) -> String { value.replace('%', "%25").replace
 
 fn catalog_document_identity_valid(html: &str, document_id: &str, profile: &Value) -> bool {
     let doc_re = regex::Regex::new(r#"(?i)/d/[^/]+/[^/]+/(?P<id>\d+)(?:#p\d+|[?#]|["'])"#).unwrap();
-    let doc_re_alt = regex::Regex::new(r#"(?is)<input\b[^>]*\bvalue\s*=\s*[\"'](?P<id>\d+)[\"'][^>]*\bid\s*=\s*[\"']docId"#).unwrap();
     let mut identity_found = false;
     for captures in doc_re.captures_iter(html) {
         identity_found = true;
