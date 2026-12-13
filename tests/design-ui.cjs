@@ -19,11 +19,17 @@ const base = process.env.PANEL_TEST_URL || "http://127.0.0.1:9387";
         args: ["--autoplay-policy=no-user-gesture-required"]
     });
     const errors = [];
+    const expectedWebSocketFallbacks = [];
     const externalRequests = [];
     try {
         const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
         page.on("pageerror", error => errors.push(error.message));
-        page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+        page.on("console", message => {
+            if (message.type() !== "error") return;
+            const text = message.text();
+            if (/WebSocket connection to .*\\/api\\/ws.*Unexpected response code: 404/.test(text)) expectedWebSocketFallbacks.push(text);
+            else errors.push(text);
+        });
         page.on("request", request => {
             if (/ui\.aceternity\.com/i.test(request.url())) externalRequests.push(request.url());
         });
@@ -136,8 +142,17 @@ const base = process.env.PANEL_TEST_URL || "http://127.0.0.1:9387";
         assert.equal(previewResult.mediaPreviewToggle, true);
 
         const overlay = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+        let overlayStatePolls = 0;
         overlay.on("pageerror", error => errors.push(error.message));
-        overlay.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+        overlay.on("console", message => {
+            if (message.type() !== "error") return;
+            const text = message.text();
+            if (/WebSocket connection to .*\\/api\\/ws.*Unexpected response code: 404/.test(text)) expectedWebSocketFallbacks.push(text);
+            else errors.push(text);
+        });
+        overlay.on("request", request => {
+            if (new URL(request.url()).pathname === "/api/state") overlayStatePolls++;
+        });
         await overlay.goto(`${base}/overlay.html`, { waitUntil: "domcontentloaded" });
         const coverParity = await Promise.all([
             page.evaluate(() => {
@@ -173,6 +188,9 @@ const base = process.env.PANEL_TEST_URL || "http://127.0.0.1:9387";
         await reducedPage.close();
 
         assert.deepEqual(externalRequests, [], "Aceternity must never be loaded at runtime");
+        if (expectedWebSocketFallbacks.length > 0) {
+            assert(overlayStatePolls > 0, "Legacy server WebSocket 404 must fall back to HTTP state polling");
+        }
         assert.deepEqual(errors, [], `Design UI errors: ${errors.join("; ")}`);
         console.log("Design UI checks passed: list/grid, expandable cards, deletion mode, previews, fallback and responsive overflow.");
     }
