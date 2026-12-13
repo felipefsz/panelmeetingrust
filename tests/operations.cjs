@@ -10,7 +10,8 @@ function loadPlaywright() {
 }
 
 const { chromium } = loadPlaywright();
-const base = process.env.PANEL_TEST_URL || "http://127.0.0.1:9387";
+const { startIsolatedPanel } = require("./isolated-panel.cjs");
+let base;
 
 async function json(path, options) {
     const response = await fetch(base + path, options);
@@ -27,6 +28,9 @@ async function updateSettings(settings) {
 }
 
 (async () => {
+    const server = await startIsolatedPanel();
+    base = server.base;
+    try {
     const initial = await json("/api/state");
     for (const key of [
         "nextCueBehavior", "timelineEnabled", "multiviewEnabled", "preflightEnabled",
@@ -44,11 +48,29 @@ async function updateSettings(settings) {
     assert(["exclude", "indeterminate"].includes(initial.settings.timelineUnknownPolicy));
     assert(initial.settings.timelinePacingToleranceSeconds >= 5 && initial.settings.timelinePacingToleranceSeconds <= 300);
     assert(initial.settings.timelinePacingWarningSeconds >= initial.settings.timelinePacingToleranceSeconds && initial.settings.timelinePacingWarningSeconds <= 1800);
-    assert(Array.isArray(initial.operation?.timeline?.schedule) && initial.operation.timeline.schedule.some((item) => item.id === "opening-comments"));
-    assert.equal(initial.operation.timeline.schedule.find((item) => item.id === "opening-comments")?.durationSeconds, initial.settings.timelineOpeningSeconds);
-    assert.equal(initial.operation.timeline.schedule[0]?.isOpening, true);
-    assert.equal(initial.operation.timeline.schedule[1]?.id, "opening-comments");
-    assert.equal(initial.operation.timeline.schedule.filter((item) => item.isOpening === true).length, 1);
+    const schedule = initial.operation?.timeline?.schedule;
+    assert(Array.isArray(schedule), "Operation timeline schedule is missing");
+    assert.equal(schedule.filter((item) => item.isOpening === true).length, 1,
+        "The schedule must contain exactly one opening song");
+    if (initial.meeting?.type === "weekend") {
+        const openingComments = schedule.filter((item) => item.id === "opening-comments");
+        assert.equal(openingComments.length, 1, "Weekend schedule must include exactly one opening comments segment");
+        assert.equal(schedule[0]?.isOpening, true);
+        assert.equal(schedule[1]?.id, "opening-comments");
+        const expectedOpeningSeconds = Number(initial.meeting?.openingCommentsSeconds) > 0
+            ? Number(initial.meeting.openingCommentsSeconds)
+            : initial.settings.timelineOpeningSeconds;
+        assert.equal(openingComments[0].durationSeconds, expectedOpeningSeconds);
+    } else {
+        const openingComments = schedule.find((item) => item.id === "opening-comments");
+        assert(openingComments, "Midweek schedule must include opening comments");
+        const expectedOpeningSeconds = Number(initial.meeting?.openingCommentsSeconds) > 0
+            ? Number(initial.meeting.openingCommentsSeconds)
+            : initial.settings.timelineOpeningSeconds;
+        assert.equal(openingComments.durationSeconds, expectedOpeningSeconds);
+        assert.equal(schedule[0]?.isOpening, true);
+        assert.equal(schedule[1]?.id, "opening-comments");
+    }
 
     const preflight = await json("/api/preflight");
     assert.equal(preflight.ok, true);
@@ -185,6 +207,7 @@ async function updateSettings(settings) {
         await browser.close();
         if (!originalMultiviewEnabled) await updateSettings({ multiviewEnabled: false });
     }
+    } finally { await server.close(); }
 })().catch(error => {
     console.error(error.stack || error.message);
     process.exitCode = 1;
