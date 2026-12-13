@@ -1,4 +1,9 @@
 ﻿function Get-JwLibraryPaths {
+    # JW Library's Microsoft Store package is discoverable through Appx only on Windows.
+    # On Linux/macOS the optional local-cache integration is simply unavailable.
+    if (-not (Get-Command -Name 'Get-AppxPackage' -CommandType Cmdlet -ErrorAction SilentlyContinue)) {
+        return $null
+    }
     $package = Get-AppxPackage -Name 'WatchtowerBibleandTractSo.45909CDBADF3C' -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $package) { return $null }
     $localState = Join-Path (Join-Path (Join-Path $env:LOCALAPPDATA 'Packages') $package.PackageFamilyName) 'LocalState'
