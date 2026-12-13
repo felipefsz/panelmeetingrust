@@ -59,10 +59,21 @@ $Port = $runtimeSettings.Port
 $script:BindAddress = $runtimeSettings.BindAddress
 $script:SourceRoot = Join-Path $script:AppRoot 'src'
 $script:WebRoot = Join-Path $script:SourceRoot 'web'
-$script:StorageRoot = Join-Path $script:AppRoot 'storage'
+$testDataRoot = [string]$env:PANEL_TEST_DATA_DIR
+if (-not [string]::IsNullOrWhiteSpace($testDataRoot)) {
+    # Explicit test-only override: keep test state/cache outside the working tree
+    # and never point the test server at the operator's normal storage/cache.
+    if (-not [IO.Path]::IsPathRooted($testDataRoot)) { throw 'PANEL_TEST_DATA_DIR deve ser um caminho absoluto.' }
+    $testDataRoot = [IO.Path]::GetFullPath($testDataRoot)
+    $script:StorageRoot = Join-Path $testDataRoot 'storage'
+    $script:CacheRoot = Join-Path $testDataRoot 'cache'
+}
+else {
+    $script:StorageRoot = Join-Path $script:AppRoot 'storage'
+    $script:CacheRoot = Join-Path $script:AppRoot 'cache'
+}
 $script:StorageRuntimeRoot = Join-Path $script:StorageRoot 'runtime'
 $script:ConfigRoot = Join-Path $script:AppRoot 'config'
-$script:CacheRoot = Join-Path $script:AppRoot 'cache'
 $script:CacheWeeksRoot = Join-Path $script:CacheRoot 'weeks'
 $script:CacheSharedRoot = Join-Path $script:CacheRoot 'shared'
 $script:CacheSharedRuntimeRoot = Join-Path $script:CacheSharedRoot 'runtime'
