@@ -27,7 +27,7 @@ const base = process.env.PANEL_TEST_URL || "http://127.0.0.1:9387";
         page.on("console", message => {
             if (message.type() !== "error") return;
             const text = message.text();
-            if (/WebSocket connection to .*\\/api\\/ws.*Unexpected response code: 404/.test(text)) expectedWebSocketFallbacks.push(text);
+            if (/WebSocket connection to .*\/api\/ws.*Unexpected response code: 404/.test(text)) expectedWebSocketFallbacks.push(text);
             else errors.push(text);
         });
         page.on("request", request => {
@@ -147,7 +147,7 @@ const base = process.env.PANEL_TEST_URL || "http://127.0.0.1:9387";
         overlay.on("console", message => {
             if (message.type() !== "error") return;
             const text = message.text();
-            if (/WebSocket connection to .*\\/api\\/ws.*Unexpected response code: 404/.test(text)) expectedWebSocketFallbacks.push(text);
+            if (/WebSocket connection to .*\/api\/ws.*Unexpected response code: 404/.test(text)) expectedWebSocketFallbacks.push(text);
             else errors.push(text);
         });
         overlay.on("request", request => {
