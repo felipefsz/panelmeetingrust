@@ -1441,7 +1441,7 @@ async fn resolve_weekly_meeting_preview(year: i32, week: u32, profile: &Value, c
     let article_html = fetch_official_html(&client, &article_url).await?;
     let meeting = parse_weekly_meeting_preview(&article_html, year, week, profile, &article_url)
         .ok_or_else(|| "A página oficial foi localizada, mas sua estrutura não contém data, leitura bíblica e partes reconhecíveis.".to_string())?;
-    if !date_range_matches_iso_week(&meeting.0, year, week, profile) {
+    if !date_range_matches_iso_week(&meeting.0, i64::from(year), i64::from(week), profile) {
         return Err(format!("A página encontrada apresenta a semana '{}', que não corresponde à semana ISO {year}-W{week:02}. A prévia foi rejeitada para evitar misturar reuniões de semanas diferentes.", meeting.0));
     }
     let mut program = meeting.2;
@@ -1497,7 +1497,7 @@ async fn resolve_weekly_meeting_preview(year: i32, week: u32, profile: &Value, c
                 publication_theme_resolved = !cover_theme.is_null();
             }
             Ok(None) => {}
-            Err(error) => tracing::warn!(%error, issue = %publication.get("issue").and_then(Value::as_str).unwrap_or(""), "Capa oficial da publicação não pôde ser resolvida"),
+            Err(error) => tracing::warn!(%error, issue = %publication.get("issue").and_then(|value| value.as_str()).unwrap_or(""), "Capa oficial da publicação não pôde ser resolvida"),
         }
     }
     let publication_resolved = publication.get("metadataResolved").and_then(Value::as_bool).unwrap_or(false);
@@ -1632,9 +1632,9 @@ async fn resolve_publication_cover(
 
 fn publication_theme(bytes: &[u8]) -> Value {
     let defaults = ("#4f2b0f", "#577375", "#577375", "#686868");
-    let dimensions = image::ImageReader::new(Cursor::new(bytes)).with_guessed_format()
-        .and_then(|reader| reader.into_dimensions());
-    let Ok((source_width, source_height)) = dimensions else { return Value::Null; };
+    let reader = image::ImageReader::new(Cursor::new(bytes)).with_guessed_format();
+    let Ok(reader) = reader else { return Value::Null; };
+    let Ok((source_width, source_height)) = reader.into_dimensions() else { return Value::Null; };
     if source_width == 0 || source_height == 0 || (source_width as u64).saturating_mul(source_height as u64) > 80_000_000 { return Value::Null; }
     let Ok(image) = image::load_from_memory(bytes) else { return Value::Null; };
     let rgb = image.to_rgb8();
@@ -1899,7 +1899,8 @@ fn extract_weekly_part_media(body: &str, source_url: &str, part_id: &str) -> (Ve
         let poster = poster_raw.and_then(|value|official_absolute_url(source_url, &value))
             .unwrap_or_else(|| if tag.eq_ignore_ascii_case("source") { pending_video_poster.clone() } else { String::new() });
         let is_image = tag.eq_ignore_ascii_case("img");
-        let path_without_query = url.to_ascii_lowercase().split('?').next().unwrap_or("");
+        let lower_url = url.to_ascii_lowercase();
+        let path_without_query = lower_url.split('?').next().unwrap_or("");
         let is_video = tag.eq_ignore_ascii_case("video")
             || (tag.eq_ignore_ascii_case("source") && (inside_video || path_without_query.ends_with(".mp4") || path_without_query.ends_with(".webm")))
             || path_without_query.ends_with(".mp4") || path_without_query.ends_with(".webm");
@@ -2475,7 +2476,7 @@ fn build_official_media_library(meeting: &Value) -> Vec<Value> {
                     let canonical=item.get("canonicalUrl").and_then(Value::as_str).unwrap_or("").to_string();
                     let role=if media_type=="video"{"video"}else{"illustration"};
                     let title=item.get("title").or_else(||item.get("description")).and_then(Value::as_str).unwrap_or(&part_title).to_string();
-                    let order=item.get("sourceOrder").or_else(||item.get("order")).and_then(Value::as_i64).unwrap_or(part_order+i as i64);
+                    let order=item.get("sourceOrder").or_else(||item.get("order")).and_then(Value::as_i64).unwrap_or(part_order+mi as i64);
                     let context=json!({"sectionKey":base_context["sectionKey"],"sectionTitle":base_context["sectionTitle"],"partNumber":base_context["partNumber"],"partTitle":&part_title,"paragraphId":item.get("paragraph").or_else(||item.get("dataPid")).cloned().unwrap_or(Value::Null),"description":item.get("description").or_else(||item.get("alt")).cloned().unwrap_or(Value::Null),"groupTitle":item.get("groupTitle").or_else(||item.get("collectionTitle")).cloned().unwrap_or(Value::Null),"referenceText":item.get("referenceText").or_else(||item.get("reference")).cloned().unwrap_or(Value::Null),"occurrence":mi+1});
                     add(format!("{part_id}:media:{}",mi+1),format!("{part_id}:media:{}",mi+1),title,url,media_type,item.get("poster").or_else(||item.get("videoPoster")).and_then(Value::as_str).unwrap_or("").to_string(),part_id.clone(),String::new(),document_id.clone(),role,item.get("sourceUrl").and_then(Value::as_str).unwrap_or(&source_url).to_string(),canonical,order,0.0,context);
                 }
@@ -2865,7 +2866,7 @@ mod catalog_tests {
 
     #[test]
     fn weekly_article_parser_builds_structural_program() {
-        let profile = json!({"labels":{"song":"Song"},"semantic":{"sections":{"treasures":["TREASURES FROM GOD'S WORD"],"ministry":["APPLY YOURSELF TO THE FIELD MINISTRY"],"life":["LIVING AS CHRISTIANS"]},"songPatterns":["SONG"],"openingCommentsPatterns":["Opening\s+Comments"],"nonProgramPatterns":["SONG","Opening\s+Comments"]}});
+        let profile = json!({"labels":{"song":"Song"},"semantic":{"sections":{"treasures":["TREASURES FROM GOD'S WORD"],"ministry":["APPLY YOURSELF TO THE FIELD MINISTRY"],"life":["LIVING AS CHRISTIANS"]},"songPatterns":["SONG"],"openingCommentsPatterns":[r"Opening\s+Comments"],"nonProgramPatterns":["SONG",r"Opening\s+Comments"]}});
         let html = "<h1>March 16-22</h1><p>Song 12</p><p>Opening Comments (1 min.)</p><h2>Isaiah 1-2</h2><h2>TREASURES FROM GOD'S WORD</h2><h3>1. Finding spiritual gems (10 min.)</h3><p>(10 min.) A short detail.</p><h2>APPLY YOURSELF TO THE FIELD MINISTRY</h2><h3>2. Initial call (3 min.)</h3><p>(3 min.) Demonstration.</p><p>Song 12</p>";
         let parsed = parse_weekly_meeting_preview(html, 2026, 12, &profile, "https://wol.jw.org/en/wol/d/r1/lp-e/2026123").unwrap();
         assert_eq!(parsed.0, "March 16-22");
