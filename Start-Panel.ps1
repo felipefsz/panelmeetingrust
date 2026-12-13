@@ -295,7 +295,7 @@ if (-not $script:State.meeting -and $fallbackMeeting) {
 }
 
 $listener = [System.Net.HttpListener]::new()
-[void]$listener.Prefixes.Add("http://$($script:BindAddress):$Port/")
+[void]$listener.Prefixes.Add([string]$runtimeSettings.ListenerPrefix)
 
 try {
     $listener.Start()
@@ -370,7 +370,15 @@ try {
 
             if ($stopRequested) { break }
             $context = $listener.EndGetContext($pendingContext)
-            Handle-Request -Context $context
+            if (Test-PanelRequestHost -HostHeader ([string]$context.Request.Headers['Host']) -AllowedHosts $runtimeSettings.AllowedHosts) {
+                Handle-Request -Context $context
+            }
+            else {
+                # Reject unexpected Host headers before they reach any API or file route.
+                $context.Response.StatusCode = 404
+                $context.Response.ContentLength64 = 0
+                $context.Response.Close()
+            }
             # A busy browser dock can complete BeginGetContext immediately;
             # collect a finished startup worker after serving that request too.
             Receive-BackgroundMeetingPreparation
