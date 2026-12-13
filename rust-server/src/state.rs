@@ -4,6 +4,11 @@ use chrono::Utc;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::{path::PathBuf, sync::Arc};
+
+fn is_valid_http_url(value: &str) -> bool {
+    let Ok(url) = reqwest::Url::parse(value.trim()) else { return false; };
+    matches!(url.scheme(), "http" | "https") && url.host_str().is_some()
+}
 use tokio::{fs, sync::RwLock};
 
 #[derive(Clone)]
@@ -413,7 +418,8 @@ impl AppState {
             "cover" | "timer" => { overlay.insert("visible".into(),json!(true)); overlay.insert("mode".into(),json!(action)); overlay.insert("activeSpeakerIndices".into(),json!([])); }
             "hide" => { overlay.insert("visible".into(),json!(false)); overlay.insert("activeSpeakerIndices".into(),json!([])); }
             "qr" => {
-                if overlay.get("resource").and_then(|r|r.get("url")).and_then(Value::as_str).unwrap_or("").trim().is_empty() { return Err("Informe um link válido antes de exibir o código QR.".into()); }
+                let url = overlay.get("resource").and_then(|r|r.get("url")).and_then(Value::as_str).unwrap_or("");
+                if !is_valid_http_url(url) { return Err("Informe um link HTTP ou HTTPS válido antes de exibir o código QR.".into()); }
                 overlay.insert("visible".into(),json!(true)); overlay.insert("mode".into(),json!("qr")); overlay.insert("activeSpeakerIndices".into(),json!([]));
             }
             "part" => {
@@ -424,7 +430,7 @@ impl AppState {
                 if let Some(index)=incoming.get("studyMaterialIndex").and_then(Value::as_u64) { overlay.insert("studyMaterialIndex".into(),json!(index)); }
                 if let Some(resource)=incoming.get("resource").and_then(Value::as_object) {
                     let url=resource.get("url").and_then(Value::as_str).unwrap_or("");
-                    if !url.is_empty() && !(url.starts_with("http://") || url.starts_with("https://")) { return Err("O link do código QR deve começar com http:// ou https://.".into()); }
+                    if !url.is_empty() && !is_valid_http_url(url) { return Err("O link do código QR deve ser uma URL HTTP ou HTTPS válida.".into()); }
                     let mut normalized=serde_json::Map::new();
                     for key in ["label","title","subtitle","url","caption"] { if let Some(v)=resource.get(key) { normalized.insert(key.into(),v.clone()); } }
                     overlay.insert("resource".into(),Value::Object(normalized));
@@ -511,7 +517,6 @@ impl AppState {
                 part["number"]=json!(next_number);
                 program.push(part);
                 let new_id = program.last().and_then(|p| p.get("id")).cloned().unwrap_or(Value::Null);
-                drop(program);
                 if state.get("settings").is_some() {
                     if incoming.pointer("/display/qr").and_then(Value::as_bool)==Some(true) { push_unique(&mut state["settings"]["partQrIds"], new_id.clone()); }
                     if incoming.pointer("/display/image").and_then(Value::as_bool)==Some(false) { push_unique(&mut state["settings"]["partImageHiddenIds"], new_id.clone()); }
@@ -544,7 +549,6 @@ impl AppState {
                     return Err("O download de imagens por URL será migrado na próxima etapa. Envie o arquivo de imagem por enquanto.".into());
                 }
                 let _ = part;
-                drop(program);
                 // Atualiza as listas de preferências de exibição somente quando
                 // a propriedade foi explicitamente enviada.
                 if let Some(display) = incoming.get("display").and_then(Value::as_object) {
