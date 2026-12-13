@@ -25,3 +25,6 @@ coverage/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Rust build artifacts
+rust-server/target/

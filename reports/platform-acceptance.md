@@ -1,7 +1,7 @@
 # Bateria de aceitação multiplataforma
 
-Gerado em: 2026-12-13T00:35:03.465Z
-Ambiente atual: linux (x64) · Node v22.16.0
+Gerado em: 2026-12-13T05:11:30.603Z
+Ambiente atual: linux (x64) · Node v24.22.2
 
 ## windows
 Ambiente: not-current
@@ -41,7 +41,7 @@ Ambiente: current
 | Configuração central | pass |
 | cargo disponível no ambiente | not-run |
 | rustc disponível no ambiente | not-run |
-| PowerShell 7 disponível | not-run |
+| PowerShell 7 disponível | pass |
 | Inicialização real do servidor e health check | manual |
 | Painel + WebSocket + atualização de estado | manual |
 | OBS Browser Source e mídia | manual |
