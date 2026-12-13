@@ -6,7 +6,7 @@ use axum::{
     body::Body,
     http::{HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Redirect, Response},
-    routing::{get, head, post},
+    routing::{get, post},
     Json, Router,
 };
 use serde_json::{json, Value};
@@ -1527,7 +1527,7 @@ fn extract_jwpub_cover(package: &[u8], written_language: &str) -> Result<(Vec<u8
     }
     if package.len() > MAX_PACKAGE_BYTES { return Err("O pacote JWPUB excede 512 MiB.".into()); }
     let mut outer = zip::ZipArchive::new(Cursor::new(package)).map_err(|e| format!("Pacote JWPUB inválido: {e}"))?;
-    let mut contents_entry = outer.by_name("contents").map_err(|_| "O pacote JWPUB não contém a entrada interna contents.".to_string())?;
+    let contents_entry = outer.by_name("contents").map_err(|_| "O pacote JWPUB não contém a entrada interna contents.".to_string())?;
     if contents_entry.size() > MAX_CONTENTS_BYTES { return Err("O conteúdo interno do JWPUB excede 512 MiB.".into()); }
     let mut contents = Vec::with_capacity(contents_entry.size().min(MAX_CONTENTS_BYTES) as usize);
     contents_entry.take(MAX_CONTENTS_BYTES + 1).read_to_end(&mut contents).map_err(|e| format!("Falha ao ler contents do JWPUB: {e}"))?;
@@ -1549,7 +1549,7 @@ fn extract_jwpub_cover(package: &[u8], written_language: &str) -> Result<(Vec<u8
         if (base.contains("cover") || base.contains("cvr")) && fallback.is_none() { fallback = Some(index); }
     }
     let selected = preferred.or(fallback).ok_or_else(|| "Não foi encontrada uma capa compatível dentro do JWPUB.".to_string())?;
-    let mut entry = inner.by_index(selected).map_err(|e| format!("Não foi possível abrir a capa JWPUB: {e}"))?;
+    let entry = inner.by_index(selected).map_err(|e| format!("Não foi possível abrir a capa JWPUB: {e}"))?;
     if entry.size() > MAX_COVER_BYTES { return Err("A capa extraída excede 128 MiB.".into()); }
     let mut bytes = Vec::with_capacity(entry.size().min(MAX_COVER_BYTES) as usize);
     entry.take(MAX_COVER_BYTES + 1).read_to_end(&mut bytes).map_err(|e| format!("Falha ao extrair capa JWPUB: {e}"))?;
@@ -3022,7 +3022,7 @@ mod catalog_tests {
     }
 
     #[test]
-    fn song_catalog_parser_uses_contiguous_tracks_for_unNumbered_titles() {
+    fn song_catalog_parser_uses_contiguous_tracks_for_un_numbered_titles() {
         let response=json!({"files":{"T":{"MP4":[
             {"track":1,"title":"Canção um","label":"720p"},
             {"track":2,"title":"Canção dois","label":"720p"},
@@ -3174,7 +3174,6 @@ mod weekend_preview_tests {
 }
 
 mod weekly_cache_tests {
-    use super::*;
 
     #[test]
     fn iso_week_validation_accepts_real_week_53_and_rejects_nonexistent_week_53() {
