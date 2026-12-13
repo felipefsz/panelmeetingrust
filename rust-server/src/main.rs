@@ -2177,7 +2177,7 @@ fn catalog_document_identity_valid(html: &str, document_id: &str, profile: &Valu
     // A response is accepted only when it carries an authoritative identity
     // for the requested publication. Do not treat a page with no identity as a
     // successful match, and parse input attributes independent of their order.
-    let input_re = regex::Regex::new(r"(?is)<input\\b[^>]*>").unwrap();
+    let input_re = regex::Regex::new(r"(?is)<input\b[^>]*>").unwrap();
     let input_identity = input_re.find_iter(html).find_map(|tag| {
         let tag = tag.as_str();
         let id = html_attribute(tag, &["id"])?;
