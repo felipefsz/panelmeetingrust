@@ -6,7 +6,7 @@ use axum::{
     body::Body,
     http::{HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Redirect, Response},
-    routing::{get, head, post},
+    routing::{get, post},
     Json, Router,
 };
 use serde_json::{json, Value};
@@ -1060,9 +1060,12 @@ fn enrich_weekend_songs(meeting: &mut Value, catalog: &[Value]) -> usize {
             if let Some(entry) = catalog.iter().find(|entry| entry.get("number").and_then(Value::as_u64) == Some(number)) {
                 if let Some(title) = entry.get("title").and_then(Value::as_str) { song["catalogTitle"] = json!(title); }
                 if let Some(duration) = entry.get("duration").and_then(Value::as_f64) { song["duration"] = json!(duration); }
-                // Older catalog cache stores metadata only; never fabricate a media URL.
+                // Nunca preserve uma URL não confiável vinda de cache antigo ou HTML.
+                // Só a URL HTTPS validada da CDN oficial pode ser usada para reprodução.
+                song["videoUrl"] = json!("");
+                song["resolved"] = json!(false);
                 if let Some(url) = entry.get("videoUrl").and_then(Value::as_str).filter(|v| !v.is_empty()) {
-                    if let Some(safe) = official_absolute_url("https://b.jw-cdn.org/", url) {
+                    if let Some(safe) = official_absolute_url("https://b.jw-cdn.org/", url).filter(|value| is_official_media_url(value)) {
                         song["videoUrl"] = json!(safe);
                         song["resolved"] = json!(true);
                         resolved += 1;
@@ -1096,8 +1099,9 @@ fn extract_watchtower_issue_reference(html: &str, article_url: &str) -> Option<V
         let normalized = label.to_lowercase();
         let watchtower_label = ["a sentinela", "the watchtower", "tour de garde", "atalaya"]
             .iter().any(|term| normalized.contains(term));
-        let issue_path = path.contains("/library/") && path.contains("a-sentinela-");
-        let labeled_library = path.contains("/library/") && watchtower_label;
+        let library_path = path.contains("/library/") || path.contains("/biblioteca/");
+        let issue_path = library_path && path.contains("a-sentinela-");
+        let labeled_library = library_path && watchtower_label;
         if !issue_path && !labeled_library { continue; }
         let doc_id = regex::Regex::new(r"/d/[^/]+/[^/]+/(\d+)").ok()
             .and_then(|re| re.captures(&url)).and_then(|m| m.get(1)).map(|m| m.as_str().to_string());
@@ -1520,7 +1524,7 @@ fn extract_jwpub_cover(package: &[u8], written_language: &str) -> Result<(Vec<u8
     }
     if package.len() > MAX_PACKAGE_BYTES { return Err("O pacote JWPUB excede 512 MiB.".into()); }
     let mut outer = zip::ZipArchive::new(Cursor::new(package)).map_err(|e| format!("Pacote JWPUB inválido: {e}"))?;
-    let mut contents_entry = outer.by_name("contents").map_err(|_| "O pacote JWPUB não contém a entrada interna contents.".to_string())?;
+    let contents_entry = outer.by_name("contents").map_err(|_| "O pacote JWPUB não contém a entrada interna contents.".to_string())?;
     if contents_entry.size() > MAX_CONTENTS_BYTES { return Err("O conteúdo interno do JWPUB excede 512 MiB.".into()); }
     let mut contents = Vec::with_capacity(contents_entry.size().min(MAX_CONTENTS_BYTES) as usize);
     contents_entry.take(MAX_CONTENTS_BYTES + 1).read_to_end(&mut contents).map_err(|e| format!("Falha ao ler contents do JWPUB: {e}"))?;
@@ -1542,7 +1546,7 @@ fn extract_jwpub_cover(package: &[u8], written_language: &str) -> Result<(Vec<u8
         if (base.contains("cover") || base.contains("cvr")) && fallback.is_none() { fallback = Some(index); }
     }
     let selected = preferred.or(fallback).ok_or_else(|| "Não foi encontrada uma capa compatível dentro do JWPUB.".to_string())?;
-    let mut entry = inner.by_index(selected).map_err(|e| format!("Não foi possível abrir a capa JWPUB: {e}"))?;
+    let entry = inner.by_index(selected).map_err(|e| format!("Não foi possível abrir a capa JWPUB: {e}"))?;
     if entry.size() > MAX_COVER_BYTES { return Err("A capa extraída excede 128 MiB.".into()); }
     let mut bytes = Vec::with_capacity(entry.size().min(MAX_COVER_BYTES) as usize);
     entry.take(MAX_COVER_BYTES + 1).read_to_end(&mut bytes).map_err(|e| format!("Falha ao extrair capa JWPUB: {e}"))?;
@@ -2169,10 +2173,20 @@ fn urlencoding_simple(value: &str) -> String { value.replace('%', "%25").replace
 fn catalog_document_identity_valid(html: &str, document_id: &str, profile: &Value) -> bool {
     let doc_re = regex::Regex::new(r#"(?i)/d/[^/]+/[^/]+/(?P<id>\d+)(?:#p\d+|[?#]|["'])"#).unwrap();
     let doc_re_alt = regex::Regex::new(r#"(?is)<input\b[^>]*\bvalue\s*=\s*[\"'](?P<id>\d+)[\"'][^>]*\bid\s*=\s*[\"']docId"#).unwrap();
-    for captures in [doc_re.captures(html), doc_re_alt.captures(html)].into_iter().flatten() {
+    let mut identity_found = false;
+    for captures in doc_re.captures_iter(html) {
+        identity_found = true;
         if captures.name("id").map(|m|m.as_str()) != Some(document_id) { return false; }
-        break;
     }
+    let input_re = regex::Regex::new(r"(?is)<input\b[^>]*>").unwrap();
+    for input in input_re.find_iter(html) {
+        let tag = input.as_str();
+        if html_attribute(tag, &["id"]).as_deref() == Some("docId") {
+            identity_found = true;
+            if html_attribute(tag, &["value"]).as_deref() != Some(document_id) { return false; }
+        }
+    }
+    if !identity_found { return false; }
     let lang = regex::Regex::new(r#"(?is)<html\b[^>]*\blang\s*=\s*[\"'](?P<lang>[A-Za-z-]+)"#).unwrap();
     if let Some(caps) = lang.captures(html) {
         let actual = caps.name("lang").unwrap().as_str().to_lowercase();
@@ -2439,7 +2453,7 @@ fn build_official_media_library(meeting: &Value) -> Vec<Value> {
                                 let canonical = image.get("canonicalUrl").and_then(Value::as_str).unwrap_or("").to_string();
                                 let title = image.get("title").or_else(||image.get("caption")).and_then(Value::as_str).unwrap_or(&material_title).to_string();
                                 let context=json!({"sectionKey":base_context["sectionKey"],"sectionTitle":base_context["sectionTitle"],"partNumber":base_context["partNumber"],"partTitle":&part_title,"bookTitle":material.get("book").cloned().unwrap_or(Value::Null),"materialTitle":&material_title,"materialKind":if material.get("chapter").is_some(){"chapter"}else{"material"},"materialIndex":mi+1,"groupId":&material_id,"groupTitle":&material_title,"groupOrder":mi+1,"paragraphId":image.get("paragraph").or_else(||image.get("dataPid")).cloned().unwrap_or(Value::Null),"description":image.get("description").or_else(||image.get("alt")).cloned().unwrap_or(Value::Null),"referenceText":image.get("referenceText").or_else(||image.get("reference")).cloned().unwrap_or(Value::Null),"occurrence":ii+1});
-                                add(format!("{material_id}:image:{}",ii+1),format!("{material_id}:image:{}",ii+1),title,url,"image",String::new(),part_id.clone(),material_id.clone(),material.get("documentId").and_then(Value::as_str).unwrap_or(&document_id).to_string(),"study-image",material_source.clone(),canonical,part_order+(mi as i64)*10000+ii as i64+1,0.0,context);
+                                add(format!("{material_id}:image:{}",ii+1),format!("{material_id}:image:{}",ii+1),title,url,"image",String::new(),part_id.clone(),material_id.clone(),material.get("documentId").and_then(Value::as_str).unwrap_or(&document_id).to_string(),"study-image",material_source.clone(),canonical,part_order+100+(mi as i64)*10000+ii as i64+1,0.0,context);
                             }
                         }
                         let has_material_images = material.get("images").and_then(Value::as_array).map(|a| !a.is_empty()).unwrap_or(false);
@@ -2457,7 +2471,7 @@ fn build_official_media_library(meeting: &Value) -> Vec<Value> {
                                 let canonical=video.get("canonicalUrl").and_then(Value::as_str).unwrap_or("").to_string();
                                 let title=video.get("title").or_else(||video.get("description")).and_then(Value::as_str).unwrap_or(&material_title).to_string();
                                 let context=json!({"sectionKey":base_context["sectionKey"],"sectionTitle":base_context["sectionTitle"],"partNumber":base_context["partNumber"],"partTitle":&part_title,"materialTitle":&material_title,"materialIndex":mi+1,"groupId":&material_id,"groupTitle":&material_title,"groupOrder":mi+1,"paragraphId":video.get("paragraph").or_else(||video.get("dataPid")).cloned().unwrap_or(Value::Null),"description":video.get("description").or_else(||video.get("caption")).cloned().unwrap_or(Value::Null),"occurrence":vi+1});
-                                add(format!("{material_id}:video:{}",vi+1),format!("{material_id}:video:{}",vi+1),title,url,"video",video.get("poster").and_then(Value::as_str).unwrap_or("").to_string(),part_id.clone(),material_id.clone(),material.get("documentId").and_then(Value::as_str).unwrap_or(&document_id).to_string(),"study-video",material_source.clone(),canonical,part_order+(mi as i64)*10000+5000+vi as i64,0.0,context);
+                                add(format!("{material_id}:video:{}",vi+1),format!("{material_id}:video:{}",vi+1),title,url,"video",video.get("poster").and_then(Value::as_str).unwrap_or("").to_string(),part_id.clone(),material_id.clone(),material.get("documentId").and_then(Value::as_str).unwrap_or(&document_id).to_string(),"study-video",material_source.clone(),canonical,part_order+500+(mi as i64)*10000+vi as i64,0.0,context);
                             }
                         }
                         if !has_material_video {
@@ -3007,7 +3021,7 @@ mod catalog_tests {
     }
 
     #[test]
-    fn song_catalog_parser_uses_contiguous_tracks_for_unNumbered_titles() {
+    fn song_catalog_parser_uses_contiguous_tracks_for_unnumbered_titles() {
         let response=json!({"files":{"T":{"MP4":[
             {"track":1,"title":"Canção um","label":"720p"},
             {"track":2,"title":"Canção dois","label":"720p"},
@@ -3158,6 +3172,7 @@ mod weekend_preview_tests {
     }
 }
 
+#[cfg(test)]
 mod weekly_cache_tests {
     use super::*;
 
