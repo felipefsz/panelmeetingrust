@@ -6,7 +6,7 @@ use axum::{
     body::Body,
     http::{HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Redirect, Response},
-    routing::{get, head, post},
+    routing::{get, post},
     Json, Router,
 };
 use serde_json::{json, Value};
@@ -90,7 +90,7 @@ async fn main() -> anyhow::Result<()> {
         .nest_service("/cache", ServeDir::new(cache_dir))
         .fallback_service(ServeDir::new(web_dir))
         .layer(TraceLayer::new_for_http())
-        .with_state(context);
+        .with_state(context.clone());
 
     let host = env::var("MEETINGPANEL_HOST").unwrap_or_else(|_| "127.0.0.1".into());
     let port: u16 = env::var("MEETINGPANEL_PORT").ok().and_then(|v| v.parse().ok()).unwrap_or(3210);
@@ -1066,6 +1066,11 @@ fn enrich_weekend_songs(meeting: &mut Value, catalog: &[Value]) -> usize {
                         song["videoUrl"] = json!(safe);
                         song["resolved"] = json!(true);
                         resolved += 1;
+                    } else {
+                        // Keep the public contract stable when a catalog entry
+                        // contains an untrusted URL: unresolved media is "".
+                        song["videoUrl"] = json!("");
+                        song["resolved"] = json!(false);
                     }
                 }
                 if let Some(poster) = entry.get("videoPoster").and_then(Value::as_str).filter(|v| !v.is_empty()) {
@@ -1096,8 +1101,10 @@ fn extract_watchtower_issue_reference(html: &str, article_url: &str) -> Option<V
         let normalized = label.to_lowercase();
         let watchtower_label = ["a sentinela", "the watchtower", "tour de garde", "atalaya"]
             .iter().any(|term| normalized.contains(term));
-        let issue_path = path.contains("/library/") && path.contains("a-sentinela-");
-        let labeled_library = path.contains("/library/") && watchtower_label;
+        // WOL/JW localizes the library path; Portuguese uses /biblioteca/.
+        let library_path = path.contains("/library/") || path.contains("/biblioteca/");
+        let issue_path = library_path && path.contains("a-sentinela-");
+        let labeled_library = library_path && watchtower_label;
         if !issue_path && !labeled_library { continue; }
         let doc_id = regex::Regex::new(r"/d/[^/]+/[^/]+/(\d+)").ok()
             .and_then(|re| re.captures(&url)).and_then(|m| m.get(1)).map(|m| m.as_str().to_string());
@@ -1441,7 +1448,7 @@ async fn resolve_weekly_meeting_preview(year: i32, week: u32, profile: &Value, c
     let article_html = fetch_official_html(&client, &article_url).await?;
     let meeting = parse_weekly_meeting_preview(&article_html, year, week, profile, &article_url)
         .ok_or_else(|| "A página oficial foi localizada, mas sua estrutura não contém data, leitura bíblica e partes reconhecíveis.".to_string())?;
-    if !date_range_matches_iso_week(&meeting.0, year, week, profile) {
+    if !date_range_matches_iso_week(&meeting.0, year as i64, week as i64, profile) {
         return Err(format!("A página encontrada apresenta a semana '{}', que não corresponde à semana ISO {year}-W{week:02}. A prévia foi rejeitada para evitar misturar reuniões de semanas diferentes.", meeting.0));
     }
     let mut program = meeting.2;
@@ -1455,8 +1462,9 @@ async fn resolve_weekly_meeting_preview(year: i32, week: u32, profile: &Value, c
                 if details.get("resolved").and_then(Value::as_bool) == Some(true) {
                     let document_id = details.get("documentId").cloned().unwrap_or(Value::Null);
                     let mut details = details;
-                    if let Some(image_url) = details.get("chapterImageUrl").and_then(Value::as_str).filter(|v| !v.is_empty()) {
-                        match download_study_image(&client, cache_root, image_url).await {
+                    let image_url = details.get("chapterImageUrl").and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_owned);
+                    if let Some(image_url) = image_url {
+                        match download_study_image(&client, cache_root, &image_url).await {
                             Ok(Some((relative_path, bytes, content_type))) => {
                                 details["imagePath"] = Value::String(relative_path.clone());
                                 details["imageValidated"] = Value::Bool(true);
@@ -1464,7 +1472,7 @@ async fn resolve_weekly_meeting_preview(year: i32, week: u32, profile: &Value, c
                                 details["imageContentType"] = Value::String(content_type);
                                 let image_title = details.get("title").and_then(Value::as_str).unwrap_or("").to_string();
                                 let image_book = details.get("book").and_then(Value::as_str).unwrap_or("").to_string();
-                                details["images"] = json!([{"path":relative_path,"sourceUrl":image_url,"title":image_title,"description":image_title,"caption":image_title,"groupTitle":image_book,"role":"study-image","sourceOrder":0,"displayOrder":0,"occurrence":1}]);
+                                details["images"] = json!([{"path":relative_path,"sourceUrl":image_url.clone(),"title":image_title,"description":image_title,"caption":image_title,"groupTitle":image_book,"role":"study-image","sourceOrder":0,"displayOrder":0,"occurrence":1}]);
                                 study_images_downloaded += 1;
                             }
                             Ok(None) => {}
@@ -1497,7 +1505,7 @@ async fn resolve_weekly_meeting_preview(year: i32, week: u32, profile: &Value, c
                 publication_theme_resolved = !cover_theme.is_null();
             }
             Ok(None) => {}
-            Err(error) => tracing::warn!(%error, issue = %publication.get("issue").and_then(Value::as_str).unwrap_or(""), "Capa oficial da publicação não pôde ser resolvida"),
+            Err(error) => tracing::warn!(%error, issue = %publication.get("issue").and_then(|value| value.as_str()).unwrap_or(""), "Capa oficial da publicação não pôde ser resolvida"),
         }
     }
     let publication_resolved = publication.get("metadataResolved").and_then(Value::as_bool).unwrap_or(false);
@@ -1519,7 +1527,7 @@ fn extract_jwpub_cover(package: &[u8], written_language: &str) -> Result<(Vec<u8
     }
     if package.len() > MAX_PACKAGE_BYTES { return Err("O pacote JWPUB excede 512 MiB.".into()); }
     let mut outer = zip::ZipArchive::new(Cursor::new(package)).map_err(|e| format!("Pacote JWPUB inválido: {e}"))?;
-    let mut contents_entry = outer.by_name("contents").map_err(|_| "O pacote JWPUB não contém a entrada interna contents.".to_string())?;
+    let contents_entry = outer.by_name("contents").map_err(|_| "O pacote JWPUB não contém a entrada interna contents.".to_string())?;
     if contents_entry.size() > MAX_CONTENTS_BYTES { return Err("O conteúdo interno do JWPUB excede 512 MiB.".into()); }
     let mut contents = Vec::with_capacity(contents_entry.size().min(MAX_CONTENTS_BYTES) as usize);
     contents_entry.take(MAX_CONTENTS_BYTES + 1).read_to_end(&mut contents).map_err(|e| format!("Falha ao ler contents do JWPUB: {e}"))?;
@@ -1541,7 +1549,7 @@ fn extract_jwpub_cover(package: &[u8], written_language: &str) -> Result<(Vec<u8
         if (base.contains("cover") || base.contains("cvr")) && fallback.is_none() { fallback = Some(index); }
     }
     let selected = preferred.or(fallback).ok_or_else(|| "Não foi encontrada uma capa compatível dentro do JWPUB.".to_string())?;
-    let mut entry = inner.by_index(selected).map_err(|e| format!("Não foi possível abrir a capa JWPUB: {e}"))?;
+    let entry = inner.by_index(selected).map_err(|e| format!("Não foi possível abrir a capa JWPUB: {e}"))?;
     if entry.size() > MAX_COVER_BYTES { return Err("A capa extraída excede 128 MiB.".into()); }
     let mut bytes = Vec::with_capacity(entry.size().min(MAX_COVER_BYTES) as usize);
     entry.take(MAX_COVER_BYTES + 1).read_to_end(&mut bytes).map_err(|e| format!("Falha ao extrair capa JWPUB: {e}"))?;
@@ -1632,9 +1640,9 @@ async fn resolve_publication_cover(
 
 fn publication_theme(bytes: &[u8]) -> Value {
     let defaults = ("#4f2b0f", "#577375", "#577375", "#686868");
-    let dimensions = image::ImageReader::new(Cursor::new(bytes)).with_guessed_format()
-        .and_then(|reader| reader.into_dimensions());
-    let Ok((source_width, source_height)) = dimensions else { return Value::Null; };
+    let dimensions = image::ImageReader::new(Cursor::new(bytes)).with_guessed_format().ok()
+        .and_then(|reader| reader.into_dimensions().ok());
+    let Some((source_width, source_height)) = dimensions else { return Value::Null; };
     if source_width == 0 || source_height == 0 || (source_width as u64).saturating_mul(source_height as u64) > 80_000_000 { return Value::Null; }
     let Ok(image) = image::load_from_memory(bytes) else { return Value::Null; };
     let rgb = image.to_rgb8();
@@ -1899,7 +1907,8 @@ fn extract_weekly_part_media(body: &str, source_url: &str, part_id: &str) -> (Ve
         let poster = poster_raw.and_then(|value|official_absolute_url(source_url, &value))
             .unwrap_or_else(|| if tag.eq_ignore_ascii_case("source") { pending_video_poster.clone() } else { String::new() });
         let is_image = tag.eq_ignore_ascii_case("img");
-        let path_without_query = url.to_ascii_lowercase().split('?').next().unwrap_or("");
+        let lower_url = url.to_ascii_lowercase();
+        let path_without_query = lower_url.split('?').next().unwrap_or("");
         let is_video = tag.eq_ignore_ascii_case("video")
             || (tag.eq_ignore_ascii_case("source") && (inside_video || path_without_query.ends_with(".mp4") || path_without_query.ends_with(".webm")))
             || path_without_query.ends_with(".mp4") || path_without_query.ends_with(".webm");
@@ -2165,13 +2174,21 @@ fn catalog_candidate_urls(profile: &Value, id: &str) -> Vec<(String, String)> {
 fn urlencoding_simple(value: &str) -> String { value.replace('%', "%25").replace(' ', "%20") }
 
 fn catalog_document_identity_valid(html: &str, document_id: &str, profile: &Value) -> bool {
-    let doc_re = regex::Regex::new(r#"(?i)/d/[^/]+/[^/]+/(?P<id>\d+)(?:#p\d+|[?#]|["'])"#).unwrap();
-    let doc_re_alt = regex::Regex::new(r#"(?is)<input\b[^>]*\bvalue\s*=\s*[\"'](?P<id>\d+)[\"'][^>]*\bid\s*=\s*[\"']docId"#).unwrap();
-    for captures in [doc_re.captures(html), doc_re_alt.captures(html)].into_iter().flatten() {
-        if captures.name("id").map(|m|m.as_str()) != Some(document_id) { return false; }
-        break;
-    }
-    let lang = regex::Regex::new(r#"(?is)<html\b[^>]*\blang\s*=\s*[\"'](?P<lang>[A-Za-z-]+)"#).unwrap();
+    // A response is accepted only when it carries an authoritative identity
+    // for the requested publication. Parse input attributes independent of order.
+    let input_re = regex::Regex::new(r"(?is)<input\b[^>]*>").unwrap();
+    let input_identity = input_re.find_iter(html).find_map(|tag| {
+        let tag = tag.as_str();
+        let id = html_attribute(tag, &["id"])?;
+        if !id.eq_ignore_ascii_case("docId") { return None; }
+        html_attribute(tag, &["value"])
+    });
+    let url_re = regex::Regex::new(r#"(?i)/d/[^/]+/[^/]+/(?P<id>\d+)(?:#p\d+|[?#]|["'])"#).unwrap();
+    let url_identity = url_re.captures(html).and_then(|caps| caps.name("id")).map(|value| value.as_str().to_string());
+    let identity = input_identity.or(url_identity);
+    if identity.as_deref() != Some(document_id) { return false; }
+
+    let lang = regex::Regex::new(r#"(?is)<html\b[^>]*\blang\s*=\s*["'](?P<lang>[A-Za-z-]+)"#).unwrap();
     if let Some(caps) = lang.captures(html) {
         let actual = caps.name("lang").unwrap().as_str().to_lowercase();
         let expected = profile.get("jwPath").and_then(Value::as_str).unwrap_or("").to_lowercase();
@@ -2437,14 +2454,14 @@ fn build_official_media_library(meeting: &Value) -> Vec<Value> {
                                 let canonical = image.get("canonicalUrl").and_then(Value::as_str).unwrap_or("").to_string();
                                 let title = image.get("title").or_else(||image.get("caption")).and_then(Value::as_str).unwrap_or(&material_title).to_string();
                                 let context=json!({"sectionKey":base_context["sectionKey"],"sectionTitle":base_context["sectionTitle"],"partNumber":base_context["partNumber"],"partTitle":&part_title,"bookTitle":material.get("book").cloned().unwrap_or(Value::Null),"materialTitle":&material_title,"materialKind":if material.get("chapter").is_some(){"chapter"}else{"material"},"materialIndex":mi+1,"groupId":&material_id,"groupTitle":&material_title,"groupOrder":mi+1,"paragraphId":image.get("paragraph").or_else(||image.get("dataPid")).cloned().unwrap_or(Value::Null),"description":image.get("description").or_else(||image.get("alt")).cloned().unwrap_or(Value::Null),"referenceText":image.get("referenceText").or_else(||image.get("reference")).cloned().unwrap_or(Value::Null),"occurrence":ii+1});
-                                add(format!("{material_id}:image:{}",ii+1),format!("{material_id}:image:{}",ii+1),title,url,"image",String::new(),part_id.clone(),material_id.clone(),material.get("documentId").and_then(Value::as_str).unwrap_or(&document_id).to_string(),"study-image",material_source.clone(),canonical,part_order+(mi as i64)*10000+ii as i64+1,0.0,context);
+                                add(format!("{material_id}:image:{}",ii+1),format!("{material_id}:image:{}",ii+1),title,url,"image",String::new(),part_id.clone(),material_id.clone(),material.get("documentId").and_then(Value::as_str).unwrap_or(&document_id).to_string(),"study-image",material_source.clone(),canonical,part_order+1000+(mi as i64)*100+ii as i64,0.0,context);
                             }
                         }
                         let has_material_images = material.get("images").and_then(Value::as_array).map(|a| !a.is_empty()).unwrap_or(false);
                         if !has_material_images {
                             if let Some(url) = material.get("imagePath").and_then(Value::as_str).filter(|v| !v.is_empty()) {
                                 let context=json!({"sectionKey":base_context["sectionKey"],"sectionTitle":base_context["sectionTitle"],"partNumber":base_context["partNumber"],"partTitle":&part_title,"bookTitle":material.get("book").cloned().unwrap_or(Value::Null),"materialTitle":&material_title,"materialKind":"material","materialIndex":mi+1,"groupId":&material_id,"groupTitle":&material_title,"groupOrder":mi+1,"occurrence":1});
-                                add(format!("{material_id}:image:1"),format!("{material_id}:image:1"),material_title.clone(),url.to_string(),"image",String::new(),part_id.clone(),material_id.clone(),material.get("documentId").and_then(Value::as_str).unwrap_or(&document_id).to_string(),"study-image",material_source.clone(),String::new(),part_order+(mi as i64)*10000+1,0.0,context);
+                                add(format!("{material_id}:image:1"),format!("{material_id}:image:1"),material_title.clone(),url.to_string(),"image",String::new(),part_id.clone(),material_id.clone(),material.get("documentId").and_then(Value::as_str).unwrap_or(&document_id).to_string(),"study-image",material_source.clone(),String::new(),part_order+1000+(mi as i64)*100,0.0,context);
                             }
                         }
                         let mut has_material_video = false;
@@ -2475,7 +2492,7 @@ fn build_official_media_library(meeting: &Value) -> Vec<Value> {
                     let canonical=item.get("canonicalUrl").and_then(Value::as_str).unwrap_or("").to_string();
                     let role=if media_type=="video"{"video"}else{"illustration"};
                     let title=item.get("title").or_else(||item.get("description")).and_then(Value::as_str).unwrap_or(&part_title).to_string();
-                    let order=item.get("sourceOrder").or_else(||item.get("order")).and_then(Value::as_i64).unwrap_or(part_order+i as i64);
+                    let order=item.get("sourceOrder").or_else(||item.get("order")).and_then(Value::as_i64).unwrap_or(part_order+mi as i64);
                     let context=json!({"sectionKey":base_context["sectionKey"],"sectionTitle":base_context["sectionTitle"],"partNumber":base_context["partNumber"],"partTitle":&part_title,"paragraphId":item.get("paragraph").or_else(||item.get("dataPid")).cloned().unwrap_or(Value::Null),"description":item.get("description").or_else(||item.get("alt")).cloned().unwrap_or(Value::Null),"groupTitle":item.get("groupTitle").or_else(||item.get("collectionTitle")).cloned().unwrap_or(Value::Null),"referenceText":item.get("referenceText").or_else(||item.get("reference")).cloned().unwrap_or(Value::Null),"occurrence":mi+1});
                     add(format!("{part_id}:media:{}",mi+1),format!("{part_id}:media:{}",mi+1),title,url,media_type,item.get("poster").or_else(||item.get("videoPoster")).and_then(Value::as_str).unwrap_or("").to_string(),part_id.clone(),String::new(),document_id.clone(),role,item.get("sourceUrl").and_then(Value::as_str).unwrap_or(&source_url).to_string(),canonical,order,0.0,context);
                 }
@@ -2865,7 +2882,7 @@ mod catalog_tests {
 
     #[test]
     fn weekly_article_parser_builds_structural_program() {
-        let profile = json!({"labels":{"song":"Song"},"semantic":{"sections":{"treasures":["TREASURES FROM GOD'S WORD"],"ministry":["APPLY YOURSELF TO THE FIELD MINISTRY"],"life":["LIVING AS CHRISTIANS"]},"songPatterns":["SONG"],"openingCommentsPatterns":["Opening\s+Comments"],"nonProgramPatterns":["SONG","Opening\s+Comments"]}});
+        let profile = json!({"labels":{"song":"Song"},"semantic":{"sections":{"treasures":["TREASURES FROM GOD'S WORD"],"ministry":["APPLY YOURSELF TO THE FIELD MINISTRY"],"life":["LIVING AS CHRISTIANS"]},"songPatterns":["SONG"],"openingCommentsPatterns":[r"Opening\s+Comments"],"nonProgramPatterns":["SONG",r"Opening\s+Comments"]}});
         let html = "<h1>March 16-22</h1><p>Song 12</p><p>Opening Comments (1 min.)</p><h2>Isaiah 1-2</h2><h2>TREASURES FROM GOD'S WORD</h2><h3>1. Finding spiritual gems (10 min.)</h3><p>(10 min.) A short detail.</p><h2>APPLY YOURSELF TO THE FIELD MINISTRY</h2><h3>2. Initial call (3 min.)</h3><p>(3 min.) Demonstration.</p><p>Song 12</p>";
         let parsed = parse_weekly_meeting_preview(html, 2026, 12, &profile, "https://wol.jw.org/en/wol/d/r1/lp-e/2026123").unwrap();
         assert_eq!(parsed.0, "March 16-22");
@@ -3005,7 +3022,7 @@ mod catalog_tests {
     }
 
     #[test]
-    fn song_catalog_parser_uses_contiguous_tracks_for_unNumbered_titles() {
+    fn song_catalog_parser_uses_contiguous_tracks_for_un_numbered_titles() {
         let response=json!({"files":{"T":{"MP4":[
             {"track":1,"title":"Canção um","label":"720p"},
             {"track":2,"title":"Canção dois","label":"720p"},
