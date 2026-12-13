@@ -1,0 +1,195 @@
+{
+  "schema": "meetingpanel-meeting-calendar-events-v1",
+  "generatedAt": "2026-12-13T00:34:52.949Z",
+  "events": [
+    {
+      "event": "memorial",
+      "date": "2022-04-15",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022094",
+      "sourceEvidence": "A programação oficial de leitura para a Celebração de 2022 indica sexta-feira, 15 de abril, após o pôr do sol.",
+      "meetingImpactRule": "weekday-no-midweek-meeting",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death",
+      "label": "Celebração da morte de Jesus",
+      "weekday": 5,
+      "weekdayName": "sexta-feira",
+      "isoYear": 2022,
+      "isoWeek": 15,
+      "impact": {
+        "scope": "midweek",
+        "cancelledSegments": [
+          "midweek-meeting"
+        ],
+        "reason": "A Celebração ocorre em dia de semana; não há Reunião Vida e Ministério."
+      },
+      "sourceVerified": true
+    },
+    {
+      "event": "memorial",
+      "date": "2023-04-04",
+      "dateRangeStart": "2023-03-11",
+      "dateRangeEnd": "2023-04-04",
+      "campaign": "Campanha para a distribuição dos convites do Memorial",
+      "sourceUrl": "https://wol.jw.org/pt-PT/wol/d/r296/lp-tpo/2023245",
+      "campaignSourceUrl": "https://www.jw.org/pt-pt/biblioteca/reuniao-jw-manual-atividades/marco-abril-2023-mwb/Sugest%C3%B5es-de-apresenta%C3%A7%C3%B5es-para-o-minist%C3%A9rio-mar%C3%A7o-e-abril-de-2023/",
+      "sourceEvidence": "A fonte oficial informa que a Comemoração ocorreu na terça-feira, 4 de abril de 2023; a campanha de convites ocorreu de 11 de março a 4 de abril.",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death",
+      "label": "Celebração da morte de Jesus",
+      "weekday": 2,
+      "weekdayName": "terça-feira",
+      "isoYear": 2023,
+      "isoWeek": 14,
+      "impact": {
+        "scope": "midweek",
+        "cancelledSegments": [
+          "midweek-meeting"
+        ],
+        "reason": "A Celebração ocorre em dia de semana; não há Reunião Vida e Ministério."
+      },
+      "sourceVerified": true
+    },
+    {
+      "event": "memorial",
+      "date": "2024-03-24",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/marco-abril-2024-mwb/Programacao-da-Reuniao-Vida-e-Ministerio-para-4-10-de-marco-de-2024/",
+      "sourceEvidence": "A apostila oficial da semana de 4-10 de março informa a Celebração no domingo, 24 de março de 2024.",
+      "meetingImpactRule": "weekend-no-public-talk-or-watchtower-study",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death",
+      "label": "Celebração da morte de Jesus",
+      "weekday": 0,
+      "weekdayName": "domingo",
+      "isoYear": 2024,
+      "isoWeek": 12,
+      "impact": {
+        "scope": "weekend",
+        "cancelledSegments": [
+          "public-talk",
+          "watchtower-study"
+        ],
+        "reason": "A Celebração ocorre no fim de semana; não há discurso público nem estudo de A Sentinela."
+      },
+      "sourceVerified": true
+    },
+    {
+      "event": "memorial",
+      "date": "2025-04-12",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-janeiro-2025/O-que-o-resgate-nos-ensina/",
+      "sourceEvidence": "A Sentinela de estudo de janeiro de 2025 informa a Celebração no sábado, 12 de abril de 2025.",
+      "meetingImpactRule": "weekend-no-public-talk-or-watchtower-study",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death",
+      "label": "Celebração da morte de Jesus",
+      "weekday": 6,
+      "weekdayName": "sábado",
+      "isoYear": 2025,
+      "isoWeek": 15,
+      "impact": {
+        "scope": "weekend",
+        "cancelledSegments": [
+          "public-talk",
+          "watchtower-study"
+        ],
+        "reason": "A Celebração ocorre no fim de semana; não há discurso público nem estudo de A Sentinela."
+      },
+      "sourceVerified": true
+    },
+    {
+      "event": "memorial",
+      "date": "2026-04-02",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/1102026202",
+      "sourceEvidence": "A edição de março de Examine as Escrituras Diariamente informa a Celebração na quinta-feira, 2 de abril de 2026.",
+      "meetingImpactRule": "weekday-no-midweek-meeting",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death",
+      "label": "Celebração da morte de Jesus",
+      "weekday": 4,
+      "weekdayName": "quinta-feira",
+      "isoYear": 2026,
+      "isoWeek": 14,
+      "impact": {
+        "scope": "midweek",
+        "cancelledSegments": [
+          "midweek-meeting"
+        ],
+        "reason": "A Celebração ocorre em dia de semana; não há Reunião Vida e Ministério."
+      },
+      "sourceVerified": true
+    },
+    {
+      "event": "memorial",
+      "date": "2027-03-22",
+      "sourceUrl": "https://www.jw.org/pt/testemunhas-de-jeova/celebracao/Celebra%C3%A7%C3%A3o-da-morte-de-Jesus-2/",
+      "sourceEvidence": "A página oficial de convite informa segunda-feira, 22 de março de 2027.",
+      "meetingImpactRule": "weekday-no-midweek-meeting",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death",
+      "label": "Celebração da morte de Jesus",
+      "weekday": 1,
+      "weekdayName": "segunda-feira",
+      "isoYear": 2027,
+      "isoWeek": 12,
+      "impact": {
+        "scope": "midweek",
+        "cancelledSegments": [
+          "midweek-meeting"
+        ],
+        "reason": "A Celebração ocorre em dia de semana; não há Reunião Vida e Ministério."
+      },
+      "sourceVerified": true
+    },
+    {
+      "event": "memorial",
+      "date": "2028-04-09",
+      "sourceUrl": "https://www.jw.org/pt/testemunhas-de-jeova/celebracao/Celebra%C3%A7%C3%A3o-da-morte-de-Jesus-2/",
+      "sourceEvidence": "A página oficial de convite lista domingo, 9 de abril de 2028.",
+      "meetingImpactRule": "weekend-no-public-talk-or-watchtower-study",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death",
+      "label": "Celebração da morte de Jesus",
+      "weekday": 0,
+      "weekdayName": "domingo",
+      "isoYear": 2028,
+      "isoWeek": 14,
+      "impact": {
+        "scope": "weekend",
+        "cancelledSegments": [
+          "public-talk",
+          "watchtower-study"
+        ],
+        "reason": "A Celebração ocorre no fim de semana; não há discurso público nem estudo de A Sentinela."
+      },
+      "sourceVerified": true
+    },
+    {
+      "event": "memorial",
+      "date": "2029-03-29",
+      "sourceUrl": "https://www.jw.org/pt/testemunhas-de-jeova/celebracao/Celebra%C3%A7%C3%A3o-da-morte-de-Jesus-2/",
+      "sourceEvidence": "A página oficial de convite lista quinta-feira, 29 de março de 2029.",
+      "meetingImpactRule": "weekday-no-midweek-meeting",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death",
+      "label": "Celebração da morte de Jesus",
+      "weekday": 4,
+      "weekdayName": "quinta-feira",
+      "isoYear": 2029,
+      "isoWeek": 13,
+      "impact": {
+        "scope": "midweek",
+        "cancelledSegments": [
+          "midweek-meeting"
+        ],
+        "reason": "A Celebração ocorre em dia de semana; não há Reunião Vida e Ministério."
+      },
+      "sourceVerified": true
+    }
+  ],
+  "policy": {
+    "noDatePrediction": true,
+    "noAutomaticMeetingActivation": true,
+    "weekdayRuleSource": "S-38, parágrafo 23 (versão consultada 8/26)",
+    "weekendRuleSource": "Nossa Vida e Ministério Cristão — Apostila do Mês, abril de 2019; confirmada no artigo de estudo de 2024"
+  },
+  "activationAllowed": false
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "meetingpanel-parity-capture-v1",
+  "source": "powershell",
+  "capturedAt": "2026-01-01T00:00:00.000Z",
+  "identity": { "year": 2026, "week": 12, "type": "weekend", "language": "pt" },
+  "meeting": {
+    "year": 2026,
+    "week": 12,
+    "type": "weekend",
+    "language": "pt",
+    "program": [{ "id": "public-talk", "duration": 30 }, { "id": "watchtower-study", "duration": 60 }]
+  }
+}

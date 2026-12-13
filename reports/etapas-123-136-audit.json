@@ -1,0 +1,101 @@
+{
+  "schema": "meetingpanel-etapas-123-136-audit-v1",
+  "generatedAt": "2026-12-13T00:34:53.714Z",
+  "items": [
+    {
+      "stage": "123–125",
+      "work": "Histórico 2022–2026 e catálogo de apostilas",
+      "status": "partial-evidence",
+      "details": {
+        "weeklyReferencesByYear": {
+          "2022": 2,
+          "2023": 6,
+          "2024": 1,
+          "2025": 4,
+          "2026": 8
+        },
+        "bimonthlyIssues2022to2023": 12,
+        "isoWeeksAudited": 261,
+        "isoWeeksWithoutLocalReference": 240
+      }
+    },
+    {
+      "stage": "126–127",
+      "work": "Programas completos de fim de semana",
+      "status": "blocked-by-source-coverage",
+      "details": {
+        "studyReferences": 4,
+        "completePrograms": 0,
+        "missingPublicTalk": 4
+      }
+    },
+    {
+      "stage": "128–129",
+      "work": "Comparação pt-BR, pt-PT e inglês",
+      "status": "partial-language-coverage",
+      "details": {
+        "ptBrEnglishComparisons": 2,
+        "ptPT": "not-yet-captured"
+      }
+    },
+    {
+      "stage": "130–131",
+      "work": "Captura HTML real, drift e recuperação",
+      "status": "tooling-ready-real-captures-pending",
+      "details": {
+        "captureTool": "available",
+        "diagnosticVersion": 2,
+        "realCaptures": 0
+      }
+    },
+    {
+      "stage": "132–133",
+      "work": "Partes, vídeos, imagens, posters e associação",
+      "status": "diagnostic-ready-real-validation-pending",
+      "details": {
+        "weeks": 261,
+        "captured": 0,
+        "images": 0,
+        "videos": 0,
+        "posters": 0
+      }
+    },
+    {
+      "stage": "134",
+      "work": "PowerShell × Rust com capturas reais",
+      "status": "waiting-for-real-captures",
+      "details": {
+        "realCaptureFiles": 0,
+        "syntheticCaptureFiles": 2
+      }
+    },
+    {
+      "stage": "135",
+      "work": "Cache, disponibilidade futura e eventos especiais",
+      "status": "calendar-implemented-runtime-pending",
+      "details": {
+        "officialCelebrationDates": 8,
+        "futureWeeksCrossChecked": 3,
+        "cargoValidation": "pending"
+      }
+    },
+    {
+      "stage": "136",
+      "work": "Prontidão geral e aceitação",
+      "status": "not-ready-for-cutover",
+      "details": {
+        "activationAllowed": false,
+        "blockers": [
+          "Cargo",
+          "PowerShell runtime",
+          "real HTML captures",
+          "OBS Browser Source",
+          "complete weekend program sources",
+          "real parity captures"
+        ]
+      }
+    }
+  ],
+  "activationAllowed": false,
+  "summary": "Ferramentas e contratos implementados; cobertura histórica, programas completos, capturas reais e testes de runtime ainda não concluídos."
+}

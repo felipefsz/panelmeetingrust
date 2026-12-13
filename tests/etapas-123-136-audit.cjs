@@ -1,0 +1,3 @@
+'use strict';
+const assert=require('node:assert/strict'),cp=require('node:child_process'),path=require('node:path');const root=path.resolve(__dirname,'..');
+const r=cp.spawnSync(process.execPath,[path.join(root,'scripts/etapas-123-136-audit.cjs')],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);const report=require('../reports/etapas-123-136-audit.json');assert.equal(report.items.length,8);assert.equal(report.activationAllowed,false);assert.equal(report.items[1].details.completePrograms,0);assert.equal(report.items[5].details.realCaptureFiles,0);console.log('PASS: stages 123–136 readiness audit reports incomplete source/runtime evidence.');

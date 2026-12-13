@@ -1,0 +1,14 @@
+{
+  "schema": "meetingpanel-real-parity-readiness-v1",
+  "generatedAt": "2026-12-13T00:34:53.454Z",
+  "filesScanned": 2,
+  "realCaptureFiles": [],
+  "syntheticCaptureFiles": [
+    "tests/fixtures/meeting-parity/synthetic/powershell.json",
+    "tests/fixtures/meeting-parity/synthetic/rust.json"
+  ],
+  "unclassifiedCaptureFiles": [],
+  "status": "waiting-for-real-captures",
+  "activationAllowed": false,
+  "note": "Comparação real PowerShell × Rust só pode ser executada quando houver capturas reais pareadas da mesma semana, idioma e tipo. Fixtures sintéticas nunca contam como evidência de paridade."
+}

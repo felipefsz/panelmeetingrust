@@ -1,0 +1,18 @@
+{
+  "schema": "meetingpanel-weekly-history-report-v1",
+  "generatedAt": "2026-12-13T00:34:52.524Z",
+  "mode": "offline-fixture",
+  "referenceWeeks": 21,
+  "weekendStudyWeeks": 4,
+  "futureWeeksCrossChecked": 3,
+  "yearsCovered": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "liveResults": [],
+  "activationAllowed": false,
+  "note": "A validação offline comprova consistência do corpus e do calendário, não executa o parser HTTP Rust. Use MEETINGPANEL_TEST_BASE_URL para testar o servidor real sem alterar a reunião ativa."
+}

@@ -1,0 +1,3 @@
+'use strict';
+const assert=require('node:assert/strict'),cp=require('node:child_process'),path=require('node:path');const root=path.resolve(__dirname,'..');
+const r=cp.spawnSync(process.execPath,[path.join(root,'scripts/weekly-media-audit.cjs')],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);const report=require('../reports/weekly-media-audit.json');assert.equal(report.counts.captured,0);assert.equal(report.counts.total,261);assert.equal(report.counts.notCaptured,261);assert.equal(report.counts.withReferenceButNotCaptured,21);assert.equal(report.activationAllowed,false);console.log('PASS: media audit covers all 261 ISO weeks 2022–2026 and keeps uncaptured weeks unverified.');

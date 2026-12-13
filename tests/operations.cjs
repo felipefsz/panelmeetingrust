@@ -1,0 +1,191 @@
+const assert = require("node:assert/strict");
+
+function loadPlaywright() {
+    try { return require("playwright"); }
+    catch (localError) {
+        const fallback = process.env.PLAYWRIGHT_PATH;
+        try { return require(fallback); }
+        catch { throw localError; }
+    }
+}
+
+const { chromium } = loadPlaywright();
+const base = process.env.PANEL_TEST_URL || "http://127.0.0.1:9387";
+
+async function json(path, options) {
+    const response = await fetch(base + path, options);
+    assert(response.ok, `${path} failed: ${response.status}`);
+    return response.json();
+}
+
+async function updateSettings(settings) {
+    return json("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settings })
+    });
+}
+
+(async () => {
+    const initial = await json("/api/state");
+    for (const key of [
+        "nextCueBehavior", "timelineEnabled", "multiviewEnabled", "preflightEnabled",
+        "touchGestures", "touchLongPressMs", "touchSwipeThreshold", "waveformMarkers",
+        "timelineAutomatic", "timelineOpeningSeconds", "timelineAutoPrepare",
+        "timelinePrepareLeadSeconds", "timelinePrepareAfterHideSeconds", "timelineUnknownPolicy",
+        "timelinePacingToleranceSeconds", "timelinePacingWarningSeconds"
+    ]) assert(Object.hasOwn(initial.settings || {}, key), `Missing operation setting: ${key}`);
+    assert.equal(initial.settings.nextCueBehavior === "air" ? "air" : "preview", initial.settings.nextCueBehavior);
+    assert(initial.settings.touchLongPressMs >= 500 && initial.settings.touchLongPressMs <= 3000);
+    assert(initial.settings.touchSwipeThreshold >= 48 && initial.settings.touchSwipeThreshold <= 180);
+    assert(initial.settings.timelineOpeningSeconds >= 30 && initial.settings.timelineOpeningSeconds <= 3600);
+    assert(initial.settings.timelinePrepareLeadSeconds >= 0 && initial.settings.timelinePrepareLeadSeconds <= 300);
+    assert(initial.settings.timelinePrepareAfterHideSeconds >= 0 && initial.settings.timelinePrepareAfterHideSeconds <= 3600);
+    assert(["exclude", "indeterminate"].includes(initial.settings.timelineUnknownPolicy));
+    assert(initial.settings.timelinePacingToleranceSeconds >= 5 && initial.settings.timelinePacingToleranceSeconds <= 300);
+    assert(initial.settings.timelinePacingWarningSeconds >= initial.settings.timelinePacingToleranceSeconds && initial.settings.timelinePacingWarningSeconds <= 1800);
+    assert(Array.isArray(initial.operation?.timeline?.schedule) && initial.operation.timeline.schedule.some((item) => item.id === "opening-comments"));
+    assert.equal(initial.operation.timeline.schedule.find((item) => item.id === "opening-comments")?.durationSeconds, initial.settings.timelineOpeningSeconds);
+    assert.equal(initial.operation.timeline.schedule[0]?.isOpening, true);
+    assert.equal(initial.operation.timeline.schedule[1]?.id, "opening-comments");
+    assert.equal(initial.operation.timeline.schedule.filter((item) => item.isOpening === true).length, 1);
+
+    const preflight = await json("/api/preflight");
+    assert.equal(preflight.ok, true);
+    assert(Array.isArray(preflight.checks));
+
+    const originalMultiviewEnabled = initial.settings.multiviewEnabled !== false;
+    if (!originalMultiviewEnabled) await updateSettings({ multiviewEnabled: true });
+
+    const browser = await chromium.launch({
+        executablePath: require("./browser-path.cjs").chromeExecutable(),
+        headless: true
+    });
+    const errors = [];
+    const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+    try {
+        await page.goto(`${base}/panel.html`, { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(() => {
+            const title = document.querySelector("#meetingTitle")?.textContent || "";
+            return title && !/carregando|loading/i.test(title);
+        }, null, { timeout: 30000 });
+
+        const initialUi = await page.evaluate(() => ({
+            operationVisible: !document.querySelector("#operationStrip")?.hidden,
+            duplicateWaveformIds: document.querySelectorAll("#waveformMarkers").length,
+            settingsWaveformId: document.querySelector("select[name='waveformMarkers']")?.id,
+            controlsWithoutMetadata: [...document.querySelectorAll("input:not([type='hidden']), select, textarea")]
+                .filter(control => !control.id && !control.name).length,
+            hasUnsafeSearchMarkup: Boolean(document.querySelector("#commandPaletteResults")?.innerHTML)
+        }));
+        assert.equal(initialUi.operationVisible, true);
+        assert.equal(initialUi.duplicateWaveformIds, 1);
+        assert.equal(initialUi.settingsWaveformId, "waveformMarkersSetting");
+        assert.equal(initialUi.controlsWithoutMetadata, 0);
+        assert.equal(initialUi.hasUnsafeSearchMarkup, false);
+        assert.equal(await page.locator("#timelineStart").count(), 0);
+
+        await page.click("#openSearch");
+        await page.waitForFunction(() => document.querySelector("#commandPaletteDialog")?.open === true);
+        await page.fill("#commandPaletteInput", "checklist");
+        await page.waitForTimeout(160);
+        assert(await page.locator("#commandPaletteResults [data-command-index]").count() > 0, "Search returned no checklist result");
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => document.querySelector("#commandPaletteDialog")?.open !== true);
+
+        await page.click("#openPreflight");
+        await page.waitForFunction(() => document.querySelector("#preflightDialog")?.open === true);
+        await page.waitForFunction(() => document.querySelectorAll("#preflightList .preflight-item").length > 0);
+        await page.click("#preflightCancel");
+        await page.waitForFunction(() => document.querySelector("#preflightDialog")?.open !== true);
+
+        await page.click("#toggleMultiview");
+        await page.waitForFunction(() => !document.querySelector("#multiviewPanel")?.hidden);
+        assert.equal(await page.locator("#multiviewPanel video").count(), 0);
+        await page.click("#toggleMultiview");
+        await page.waitForTimeout(340);
+        assert.equal(await page.locator("#multiviewPanel:not([hidden])").count(), 0);
+
+        const distinctParts = await page.evaluate(() => (state?.meeting?.program || []).slice(0, 2).map(part => ({ id: part.id, title: part.title })));
+        if (distinctParts.length === 2) {
+            await page.evaluate(async ({ activeId, selectedId }) => {
+                const headers = { "Content-Type": "application/json" };
+                const air = await fetch("/api/action", { method: "POST", headers, body: JSON.stringify({ action: "part", partId: activeId }) });
+                if (!air.ok) throw new Error(`part action failed: ${air.status}`);
+                const current = await (await fetch("/api/state", { cache: "reload" })).json();
+                const overlay = { ...current.overlay, selectedPartId: selectedId, activePartId: activeId };
+                const selection = await fetch("/api/state", { method: "POST", headers, body: JSON.stringify({ overlay }) });
+                if (!selection.ok) throw new Error(`selection failed: ${selection.status}`);
+            }, { activeId: distinctParts[0].id, selectedId: distinctParts[1].id });
+            await page.waitForFunction(({ activeId, selectedId }) => state?.overlay?.activePartId === activeId
+                && state?.overlay?.selectedPartId === selectedId, { activeId: distinctParts[0].id, selectedId: distinctParts[1].id });
+            await page.waitForFunction(selectedId => document.querySelector("#programSelect")?.value === selectedId, distinctParts[1].id);
+            await page.evaluate(() => {
+                // The media selector is an independent preview surface. Clear
+                // it so this regression exercises the selected program part.
+                const mediaSelect = document.querySelector("#mediaSource");
+                if (mediaSelect) mediaSelect.value = "";
+            });
+            await page.click("#toggleMultiview");
+            await page.waitForFunction(() => !document.querySelector("#multiviewPanel")?.hidden);
+            const frames = await page.evaluate(() => ({
+                preview: document.querySelector("#multiviewPreviewTitle")?.textContent,
+                program: document.querySelector("#multiviewProgramTitle")?.textContent
+            }));
+            assert.equal(frames.preview, distinctParts[1].title, "PREVIEW não refletiu a parte selecionada");
+            assert.equal(frames.program, distinctParts[0].title, "PROGRAM foi contaminado pela seleção da prévia");
+            await page.click("#toggleMultiview");
+            await page.waitForTimeout(340);
+            await page.evaluate(async () => {
+                const response = await fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "hide" }) });
+                if (!response.ok) throw new Error(`hide failed: ${response.status}`);
+            });
+        }
+
+        await page.evaluate(async () => {
+            const headers = { "Content-Type": "application/json" };
+            const duration = await fetch("/api/timer", { method: "POST", headers, body: JSON.stringify({ action: "setDuration", value: 300 }) });
+            if (!duration.ok) throw new Error(`setDuration failed: ${duration.status}`);
+            const start = await fetch("/api/timer", { method: "POST", headers, body: JSON.stringify({ action: "start" }) });
+            if (!start.ok) throw new Error(`start failed: ${start.status}`);
+        });
+        await page.waitForFunction(() => {
+            const text = document.querySelector("#timelineStatus")?.textContent || "";
+            return text && !/aguardando|waiting|não iniciada|not started/i.test(text);
+        });
+        await page.click("#timelineReset");
+        await page.waitForResponse(response => response.url().endsWith("/api/action") && response.request().method() === "POST");
+        await page.evaluate(async () => {
+            const response = await fetch("/api/timer", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "reset" })
+            });
+            if (!response.ok) throw new Error(`reset failed: ${response.status}`);
+        });
+
+        await page.click("#openSettings");
+        await page.waitForFunction(() => document.querySelector("#settingsDialog")?.open === true);
+        await page.click("[data-settings-page='operation']");
+        assert.equal(await page.inputValue("#nextCueBehavior"), initial.settings.nextCueBehavior === "air" ? "air" : "preview");
+        for (const selector of [
+            "#timelineAutomatic", "#timelineOpeningSeconds", "#timelineAutoPrepare",
+            "#timelinePrepareLeadSeconds", "#timelinePrepareAfterHideSeconds", "#timelineUnknownPolicy",
+            "#timelinePacingToleranceSeconds", "#timelinePacingWarningSeconds"
+        ]) assert.equal(await page.locator(selector).count(), 1, `Missing setting control: ${selector}`);
+        await page.click("#cancelSettings");
+        await page.waitForFunction(() => document.querySelector("#settingsDialog")?.open !== true);
+
+        assert.deepEqual(errors, [], `Operation browser errors: ${errors.join("; ")}`);
+        console.log("PASS: search, preflight, multiview, timeline, operation settings and form metadata");
+    }
+    finally {
+        await browser.close();
+        if (!originalMultiviewEnabled) await updateSettings({ multiviewEnabled: false });
+    }
+})().catch(error => {
+    console.error(error.stack || error.message);
+    process.exitCode = 1;
+});

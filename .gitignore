@@ -1,0 +1,27 @@
+# Runtime data
+storage/
+cache/
+.env
+.env.*
+!.env.example
+node_modules/
+
+# Research/inspection files
+tmp/
+
+# Local development tooling and test output
+.agents/
+.codex/
+.impeccable/
+*.log
+test-results/
+playwright-report/
+coverage/
+
+# Distribution artifacts
+*.zip
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store

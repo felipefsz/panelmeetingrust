@@ -1,0 +1,24 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { canonical, compareValues, validateIdentity, validateCapture, classifyDifferences, unwrap } = require('../scripts/meeting-parity.cjs');
+
+const legacy = { year: 2026, week: 12, type: 'weekend', language: 'pt', fetchedAt: 'old', program: [{ id: 'talk', duration: 30, media: [] }, { id: 'watchtower', duration: 60 }], diagnostics: { x: 1 } };
+const rustSame = { year: 2026, week: 12, type: 'weekend', language: 'pt', fetchedAt: 'new', program: [{ id: 'talk', duration: 30, media: [] }, { id: 'watchtower', duration: 60 }], diagnostics: { x: 2 } };
+assert.deepEqual(compareValues(canonical(legacy), canonical(rustSame)), []);
+assert.equal(validateIdentity(legacy, rustSame).length, 0);
+assert.equal(unwrap({ meeting: legacy }).type, 'weekend');
+const changed = structuredClone(rustSame);
+changed.program[1].duration = 55;
+changed.program.push({ id: 'extra' });
+const diffs = compareValues(canonical(legacy), canonical(changed));
+assert.ok(diffs.some((item) => item.path === '/program/1/duration' && item.kind === 'value'));
+assert.ok(diffs.some((item) => item.path === '/program' && item.kind === 'array-length'));
+assert.equal(validateIdentity(legacy, { ...rustSame, week: 13 }).length, 1);
+assert.equal(validateIdentity({ year: 2026, week: 12, type: 'weekend' }, rustSame).some((item) => item.field === 'language'), true);
+const legacyCapture = { schema: 'meetingpanel-parity-capture-v1', source: 'powershell', identity: { year: 2026, week: 12, type: 'weekend', language: 'pt' }, meeting: legacy };
+const rustCapture = { schema: 'meetingpanel-parity-capture-v1', source: 'rust', identity: { year: 2026, week: 12, type: 'weekend', language: 'pt' }, meeting: rustSame };
+assert.deepEqual(validateCapture(legacyCapture, 'powershell'), []);
+assert.deepEqual(validateCapture(rustCapture, 'rust'), []);
+assert.ok(validateCapture({ ...rustCapture, identity: { ...rustCapture.identity, week: 13 } }, 'rust').length > 0);
+assert.equal(classifyDifferences([{ path: '/program/0/media/0/url', kind: 'value' }]).media, 1);
+console.log('Meeting parity comparator tests passed.');

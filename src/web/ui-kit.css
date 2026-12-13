@@ -1,0 +1,92 @@
+/*
+ * UI kit: tokens and primitives adapted from the Astryx design system (Meta, MIT license,
+ * see THIRD-PARTY-NOTICES.md) to this project's own palette. Colors always come from the
+ * panel variables (--surface, --line, --ink, --month-line...), so light and dark themes keep working.
+ */
+:root {
+    /* Astryx spacing scale (6px unit) */
+    --ui-space-0-5: 3px;
+    --ui-space-1: 6px;
+    --ui-space-1-5: 9px;
+    --ui-space-2: 12px;
+    --ui-space-3: 18px;
+    --ui-space-4: 24px;
+    /* Astryx three-tier radii, scaled down to the squarer identity of this panel */
+    --ui-radius-inner: 3px;
+    --ui-radius-element: 6px;
+    --ui-radius-container: 8px;
+    --ui-radius-full: 999px;
+    /* Elevation */
+    --ui-shadow-popover: 0 12px 32px rgba(0, 0, 0, .24), 0 2px 6px rgba(0, 0, 0, .12);
+    /* Interaction layers (translucent so they work on any surface) */
+    --ui-hover: color-mix(in srgb, var(--ink, #292929) 7%, transparent);
+    --ui-pressed: color-mix(in srgb, var(--ink, #292929) 13%, transparent);
+    --ui-focus-ring: color-mix(in srgb, var(--month-line, #577375) 70%, transparent);
+    /* Motion: durations and springs are filled in by ui-kit.js (spring -> linear()) */
+    --ui-duration-press: 90ms;
+    --ui-duration-fast: 140ms;
+    --ui-ease-press: cubic-bezier(.2, .8, .2, 1);
+    --ui-ease-menu-open: cubic-bezier(.2, .9, .3, 1);
+    --ui-ease-menu-close: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Popover / menu surface */
+.ui-popover-panel {
+    z-index: 40;
+    transform-origin: var(--ui-origin-x, 0%) var(--ui-origin-y, 0%);
+    will-change: transform, opacity;
+}
+.ui-popover-panel[hidden] { display: none !important; }
+.ui-popover-panel[data-ui-position="auto"] {
+    position: fixed;
+    min-width: 200px;
+    max-width: min(360px, calc(100vw - 16px));
+    max-height: min(70vh, 520px);
+    overflow: auto;
+    padding: var(--ui-space-1);
+    border: 1px solid var(--line);
+    border-radius: var(--ui-radius-container);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--ui-shadow-popover);
+}
+
+/* Menu */
+.ui-menu { display: flex; flex-direction: column; gap: 1px; outline: none; }
+.ui-menu-item {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ui-space-1-5);
+    min-height: 34px;
+    padding: 0 var(--ui-space-1-5);
+    border: 0;
+    border-radius: var(--ui-radius-element);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--ui-duration-fast) ease, transform var(--ui-duration-press) var(--ui-ease-press);
+}
+.ui-menu-item:hover, .ui-menu-item:focus-visible { background: var(--ui-hover); }
+.ui-menu-item:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: -2px; }
+.ui-menu-item:active { background: var(--ui-pressed); transform: scale(.985); }
+.ui-menu-item[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.ui-menu-item[data-tone="danger"] { color: var(--wine); }
+.ui-menu-item-icon { display: grid; place-items: center; width: 18px; height: 18px; color: var(--ink-soft); }
+.ui-menu-item-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ui-menu-item-shortcut { color: var(--ink-soft); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.ui-menu-item[aria-checked="true"] .ui-menu-item-icon::before { content: ""; width: 9px; height: 5px; border-left: 2px solid var(--month-line); border-bottom: 2px solid var(--month-line); transform: rotate(-45deg) translate(1px, -1px); }
+.ui-menu-separator { height: 1px; margin: var(--ui-space-1) calc(var(--ui-space-1) * -1); background: var(--line); }
+.ui-menu-label { padding: var(--ui-space-1) var(--ui-space-1-5) var(--ui-space-0-5); color: var(--ink-soft); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Press feedback shared by header icon buttons and pill triggers */
+[data-ui-trigger]:active { transform: scale(.97); }
+[data-ui-trigger] { transition: transform var(--ui-duration-press) var(--ui-ease-press); }
+
+body[data-motion="off"] .ui-menu-item,
+body[data-motion="off"] [data-ui-trigger] { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+    .ui-menu-item, [data-ui-trigger] { transition: none; }
+}

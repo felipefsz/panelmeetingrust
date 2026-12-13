@@ -1,0 +1,95 @@
+{
+  "schema": "meetingpanel-weekend-program-audit-v1",
+  "generatedAt": "2026-12-13T00:34:53.260Z",
+  "weeks": [
+    {
+      "isoYear": 2023,
+      "isoWeek": 37,
+      "language": "pt-BR",
+      "knownWatchtowerStudy": {
+        "number": 29,
+        "title": "Você está pronto para a grande tribulação?",
+        "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/"
+      },
+      "publicTalk": null,
+      "complete": false,
+      "missing": [
+        "publicTalk",
+        "watchtowerStudy"
+      ]
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 38,
+      "language": "pt-BR",
+      "knownWatchtowerStudy": {
+        "number": 30,
+        "title": "Continue crescendo em amor",
+        "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/"
+      },
+      "publicTalk": null,
+      "complete": false,
+      "missing": [
+        "publicTalk",
+        "watchtowerStudy"
+      ]
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 39,
+      "language": "pt-BR",
+      "knownWatchtowerStudy": {
+        "number": 31,
+        "title": "“Sejam firmes, inabaláveis”",
+        "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/"
+      },
+      "publicTalk": null,
+      "complete": false,
+      "missing": [
+        "publicTalk",
+        "watchtowerStudy"
+      ]
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 40,
+      "language": "pt-BR",
+      "knownWatchtowerStudy": {
+        "number": 32,
+        "title": "Imite a Jeová e seja razoável",
+        "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/"
+      },
+      "publicTalk": null,
+      "complete": false,
+      "missing": [
+        "publicTalk",
+        "watchtowerStudy"
+      ]
+    }
+  ],
+  "counts": {
+    "weeksWithStudyReference": 4,
+    "completePrograms": 0,
+    "missingPublicTalk": 4
+  },
+  "policy": {
+    "requiredSegments": [
+      "public-talk",
+      "watchtower-study"
+    ],
+    "publicTalkRequiredFields": [
+      "title",
+      "speakerOrSourceEvidence",
+      "duration",
+      "sourceUrl"
+    ],
+    "watchtowerRequiredFields": [
+      "studyNumber",
+      "title",
+      "sourceUrl"
+    ],
+    "note": "Os registros weekendStudies existentes documentam somente o artigo de estudo da Sentinela associado à semana. Não são programas completos de fim de semana e não podem ser promovidos a completos sem discurso público e evidência oficial."
+  },
+  "activationAllowed": false,
+  "note": "O corpus histórico atual contém referências de estudos da Sentinela, não programas completos de fim de semana. Não inventar título ou orador do discurso público."
+}

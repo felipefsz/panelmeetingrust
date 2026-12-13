@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "format": "jwlplaylist",
+  "manifest": {
+    "name": "363.jwlplaylist",
+    "creationDate": "2026-09-05T14:24:47.7053095-03:00",
+    "version": 1,
+    "type": 1,
+    "userDataBackup": {
+      "lastModifiedDate": "2026-09-05T17:24:47+00:00",
+      "deviceName": "BOOK-HKKLSPV3D3",
+      "databaseName": "userData.db",
+      "hash": "5382d953263bc929c0d936c1e3c0499a7455251fbe747b80cebc8aa4d0e6e5b4",
+      "schemaVersion": 16
+    }
+  },
+  "schemaVersion": 16,
+  "schemaTables": [
+    "BlockRange",
+    "Bookmark",
+    "IndependentMedia",
+    "InputField",
+    "LastModified",
+    "Location",
+    "Note",
+    "PlaylistItem",
+    "PlaylistItemAccuracy",
+    "PlaylistItemIndependentMediaMap",
+    "PlaylistItemLocationMap",
+    "PlaylistItemMarker",
+    "PlaylistItemMarkerBibleVerseMap",
+    "PlaylistItemMarkerParagraphMap",
+    "Tag",
+    "TagMap",
+    "UserMark"
+  ],
+  "tagNames": [
+    "363"
+  ],
+  "items": [
+    {
+      "playlistItemId": 1,
+      "title": "anotação ctm.jpg",
+      "accuracy": 1,
+      "endAction": 0,
+      "thumbnail": {
+        "filename": "591df0b1-009b-48d3-9198-7972f40c9401",
+        "archivePath": "d844de92-8a4d-4874-a0ce-01172322e426",
+        "mimeType": "image/jpeg",
+        "sha256": "9a10cf9e970f53a2654ada47cbb8fe4de23196655be1c43631201afa92573b8f",
+        "archiveEntryPresent": true,
+        "archiveHashMatches": true
+      },
+      "thumbnailAvailable": true,
+      "localMedia": [
+        {
+          "filename": "6bb46850-e765-4713-a544-c9389c5bb05b.jpg",
+          "archivePath": "8dcc4db2-fec0-44e8-93b7-f3eda58042ed.jpg",
+          "mimeType": "image/jpeg",
+          "durationTicks": 40000000,
+          "sha256": "6ec95ec8c98411bc53fe256dce92a36a90da5320db8c6b184cdd5230317fc965",
+          "archiveEntryPresent": true,
+          "archiveHashMatches": true
+        }
+      ],
+      "officialReferences": []
+    }
+  ],
+  "itemCount": 1,
+  "localMediaCount": 1,
+  "officialReferenceCount": 0,
+  "thumbnailCount": 1,
+  "posterCoverage": {
+    "itemsWithThumbnail": 1,
+    "items": 1
+  },
+  "readOnly": true,
+  "commitSupported": false,
+  "note": "Diagnóstico estrutural; thumbnails são identificadas separadamente dos arquivos principais. Não resolve URLs oficiais nem importa mídias para a biblioteca."
+}

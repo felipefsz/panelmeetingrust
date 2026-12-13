@@ -1,0 +1,99 @@
+{
+  "year": 2026,
+  "week": 36,
+  "type": "midweek",
+  "dateRange": "31 de agosto–6 de setembro",
+  "bibleReading": "JEREMIAS 31",
+  "publication": {
+    "symbol": "mwb26 julho",
+    "issue": "202607",
+    "period": "Julho–agosto de 2026",
+    "title": "APOSTILA DA REUNIÃO VIDA E MINISTÉRIO",
+    "coverPath": "/cache/cover-202607-jwpub.jpg",
+    "sourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/"
+  },
+  "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202026249",
+  "program": [
+    {
+      "id": "part-1",
+      "number": 1,
+      "section": "TESOUROS DA PALAVRA DE DEUS",
+      "sectionKey": "treasures",
+      "title": "1. “Farei . . . um novo pacto”",
+      "duration": "10 min",
+      "detail": "",
+      "imagePath": null
+    },
+    {
+      "id": "part-2",
+      "number": 2,
+      "section": "TESOUROS DA PALAVRA DE DEUS",
+      "sectionKey": "treasures",
+      "title": "2. Joias espirituais",
+      "duration": "10 min",
+      "detail": "",
+      "imagePath": null
+    },
+    {
+      "id": "part-3",
+      "number": 3,
+      "section": "TESOUROS DA PALAVRA DE DEUS",
+      "sectionKey": "treasures",
+      "title": "3. Leitura da Bíblia",
+      "duration": "4 min",
+      "detail": "Jer. 31:1-11 (th lição 12)",
+      "imagePath": null
+    },
+    {
+      "id": "part-4",
+      "number": 4,
+      "section": "FAÇA SEU MELHOR NO MINISTÉRIO",
+      "sectionKey": "ministry",
+      "title": "4. Iniciando conversas",
+      "duration": "3 min",
+      "detail": "DE CASA EM CASA. Ofereça um estudo bíblico de maneira direta. (lmd lição 4 ponto 3)",
+      "imagePath": null
+    },
+    {
+      "id": "part-5",
+      "number": 5,
+      "section": "FAÇA SEU MELHOR NO MINISTÉRIO",
+      "sectionKey": "ministry",
+      "title": "5. Iniciando conversas",
+      "duration": "4 min",
+      "detail": "TESTEMUNHO INFORMAL. Use o artigo do site ijwyp número 106 para ajudar um colega de escola que está chateado porque acha que um professor o está tratando mal. (lmd lição 3 ponto 3)",
+      "imagePath": null
+    },
+    {
+      "id": "part-6",
+      "number": 6,
+      "section": "FAÇA SEU MELHOR NO MINISTÉRIO",
+      "sectionKey": "ministry",
+      "title": "6. Explicando suas crenças",
+      "duration": "5 min",
+      "detail": "Discurso. ijwfq artigo 37 — Tema: Por que as Testemunhas de Jeová são neutras em assuntos políticos? (th lição 14)",
+      "imagePath": null
+    },
+    {
+      "id": "part-7",
+      "number": 7,
+      "section": "NOSSA VIDA CRISTÃ",
+      "sectionKey": "life",
+      "title": "7. Seja adaptável — Use o JW.ORG",
+      "duration": "15 min",
+      "detail": "Consideração.",
+      "imagePath": null
+    },
+    {
+      "id": "part-8",
+      "number": 8,
+      "section": "NOSSA VIDA CRISTÃ",
+      "sectionKey": "life",
+      "title": "8. Estudo bíblico de congregação",
+      "duration": "30 min",
+      "detail": "wcg cap. 6",
+      "imagePath": null
+    }
+  ],
+  "fetchedAt": "2026-09-01T00:00:00.0000000-03:00"
+}

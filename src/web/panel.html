@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" data-i18n-attr="content:panelDescription" content="Painel local para controlar a reunião e a saída OBS">
+    <meta name="application-name" content="Painel OBS Reunião">
+    <title data-i18n="panelTitle">Painel da Reunião</title>
+    <link rel="stylesheet" href="/panel.css">
+    <link rel="stylesheet" href="/cover.css">
+    <link rel="stylesheet" href="/vendor/plyr/plyr.css">
+    <link rel="stylesheet" href="/ui-kit.css">
+</head>
+<body data-performance="low" data-panel-scale="normal" data-panel-theme="light">
+    <main class="app-shell">
+        <header class="app-header">
+            <div>
+                <h1 data-i18n="panelTitle">Painel da Reunião</h1>
+            </div>
+            <div class="header-tools">
+                <button class="header-icon-button search-trigger" id="openSearch" type="button" aria-label="Abrir busca" title="Buscar no painel">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.6 4.6"/></svg>
+                </button>
+                <div class="connection-menu" data-ui-popover>
+                    <button class="connection" id="connectionStatus" type="button" data-ui-trigger aria-live="polite">
+                        <span class="connection-dot"></span>
+                        <span id="connectionLabel">Conectando</span>
+                        <span class="connection-mobile-label" aria-hidden="true">Painel</span>
+                        <span class="connection-chevron" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></span>
+                    </button>
+                    <div class="sync-status" data-ui-panel data-ui-position="css" data-i18n-attr="aria-label:syncStatus" aria-label="Estado das atualizações">
+                        <p><span class="sync-label">Fonte</span><strong id="onlineStatusText">Verificando...</strong></p>
+                        <p><span class="sync-label">Online</span><strong id="lastOnlineUpdate">-</strong></p>
+                        <p><span class="sync-label">Alteração</span><strong id="lastOperatorChange">-</strong></p>
+                        <p><span class="sync-label">Local</span><strong id="lastLocalUpdate">-</strong></p>
+                    </div>
+                </div>
+                <div class="live-indicator" id="liveIndicator" role="status" aria-live="polite" aria-label="Conteúdo no ar">
+                    <span class="live-indicator-dot" aria-hidden="true"></span>
+                    <strong id="liveIndicatorLabel" data-i18n="live">VIVO</strong>
+                </div>
+                <div class="notification-menu" data-ui-popover>
+                    <button class="header-icon-button history-trigger" type="button" data-ui-trigger aria-label="Abrir histórico de notificações" title="Histórico de notificações">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6M4 4v4.6h4.6M12 7.5V12l3 2"/></svg>
+                        <span class="history-count" id="historyCount" hidden>0</span>
+                    </button>
+                    <div class="notification-history" data-ui-panel data-ui-position="css" aria-label="Notificações desta sessão">
+                        <div class="notification-history-heading"><strong>Histórico</strong><span>Desde que o servidor iniciou</span></div>
+                        <div class="notification-history-list" id="notificationHistoryList"><p class="notification-history-empty">Nenhuma notificação nesta sessão.</p></div>
+                    </div>
+                </div>
+                <button class="header-icon-button theme-trigger" id="themeToggle" type="button" aria-label="Ativar modo escuro" title="Alternar tema">
+                    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.6 8.6 0 1 0 20.2 15.2Z"/></svg>
+                    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+                </button>
+                <button class="header-icon-button settings-trigger" id="openSettings" type="button" aria-label="Abrir configurações e atalhos" title="Configurações e atalhos">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 3.2h4.6l.6 2.2c.5.2 1 .5 1.4.8l2.2-.6 2.3 4-1.6 1.6a8 8 0 0 1 0 1.6l1.6 1.6-2.3 4-2.2-.6c-.4.3-.9.6-1.4.8l-.6 2.2H9.7l-.6-2.2c-.5-.2-1-.5-1.4-.8l-2.2.6-2.3-4 1.6-1.6a8 8 0 0 1 0-1.6L3.2 9.6l2.3-4 2.2.6c.4-.3.9-.6 1.4-.8l.6-2.2Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <button class="on-air-ribbon" id="onAirRibbon" type="button" hidden aria-live="polite" title="Ir para o controle que está no ar">
+            <span class="on-air-ribbon-dot" aria-hidden="true"></span>
+            <span class="on-air-ribbon-copy"><small id="onAirRibbonLabel">No ar</small><strong id="onAirRibbonTitle">-</strong></span>
+            <span class="on-air-ribbon-jump" aria-hidden="true">↗</span>
+        </button>
+
+        <div class="meeting-toolbar">
+            <nav class="meeting-type-nav" aria-label="Tipo de reunião">
+                <span class="meeting-type-label">Reunião</span>
+                <div class="meeting-type-options" role="group" aria-label="Escolher tipo de reunião">
+                    <button class="meeting-type-option" data-meeting-mode="midweek" type="button" aria-pressed="false">Meio de semana</button>
+                    <button class="meeting-type-option" data-meeting-mode="weekend" type="button" aria-pressed="false">Fim de semana</button>
+                    <button class="meeting-type-option" data-meeting-mode="auto" type="button" aria-pressed="true">Auto</button>
+                </div>
+                <select id="meetingMode" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                    <option value="auto">Auto</option>
+                    <option value="midweek">Meio de semana</option>
+                    <option value="weekend">Fim de semana</option>
+                </select>
+                <span id="meetingModeStatus" class="control-help"></span>
+            </nav>
+            <div class="summary-actions">
+                <button class="button button-secondary" id="refreshCurrent" type="button">Atualizar agora</button>
+                <button class="button button-secondary weekend-song-control" id="chooseWeekendSong" type="button" hidden aria-haspopup="dialog">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-2-2.8V8l12-2v10a3 3 0 1 1-2-2.8"/></svg>
+                    <span><small>Cântico inicial</small><strong id="weekendSongSummary">Escolher cântico</strong></span>
+                </button>
+                <details class="week-picker">
+                    <summary><span>Escolher semana</span><span class="week-picker-chevron" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="m2 2 6 6 6-6"/></svg></span></summary>
+                    <div class="week-picker-form">
+                        <div class="week-picker-modes" role="group" aria-label="Método para escolher semana">
+                            <button class="week-mode is-active" data-week-mode="number" type="button">Número da semana</button>
+                            <button class="week-mode" data-week-mode="date" type="button">Calendário</button>
+                        </div>
+                        <div class="week-picker-fields" data-week-pane="number">
+                            <label>Ano<input id="weekYear" type="number" min="2000" max="2100" inputmode="numeric"></label>
+                            <label>Semana<input id="weekNumber" type="number" min="1" max="53" inputmode="numeric"></label>
+                        </div>
+                        <div class="week-picker-fields" data-week-pane="date" hidden>
+                            <label>Data<input id="weekDate" type="date"></label>
+                            <p class="week-date-result" id="weekDateResult">A segunda-feira inicia a próxima semana.</p>
+                        </div>
+                        <button class="button button-compact" id="loadWeek" type="button">Carregar semana</button>
+                    </div>
+                </details>
+            </div>
+        </div>
+        <section class="meeting-summary" aria-labelledby="meetingTitle">
+            <div class="summary-copy">
+                <p class="summary-label" data-i18n="activeWeek">Semana ativa</p>
+                <h2 id="meetingTitle">Carregando programa...</h2>
+                <p class="scripture" id="meetingScripture">-</p>
+                <p class="publication" id="meetingPublication">-</p>
+                <div class="startup-status" id="startupStatus" hidden>
+                    <div class="startup-status-line"><span id="startupStatusMessage">Preparando dados...</span><strong id="startupStatusPercent">0%</strong></div>
+                    <div class="startup-progress" aria-hidden="true"><span id="startupProgressBar"></span></div>
+                </div>
+            </div>
+            <div class="meeting-cover-preview" id="meetingCoverPreview" hidden role="img" aria-label="Pré-visualização da capa da semana">
+                <div class="cover-output-frame" data-cover-frame>
+                    <div class="cover-layout">
+                    <div class="cover-copy">
+                        <p class="cover-label" data-cover-label>Reunião do meio de semana</p>
+                        <h1 data-cover-date>-</h1>
+                        <div class="cover-reading">
+                            <p data-cover-reading-label>Leitura bíblica</p>
+                            <strong data-cover-scripture>-</strong>
+                        </div>
+                        <div class="cover-rule" aria-hidden="true"></div>
+                        <p class="cover-publication" data-cover-publication>Apostila da Reunião</p>
+                    </div>
+                    <figure class="cover-art-wrap">
+                        <img data-cover-image alt="Capa da apostila da reunião">
+                    </figure>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="operation-strip" id="operationStrip" aria-labelledby="operationHeading">
+            <div class="operation-strip-heading">
+                <div>
+                    <p class="eyebrow" data-i18n="operationEyebrow">Operação</p>
+                    <h2 id="operationHeading" data-i18n="operationHeading">Ritmo da reunião</h2>
+                </div>
+                <div class="operation-actions" role="group" aria-label="Ferramentas de operação">
+                    <button class="button button-operation-primary" id="smartNextCue" type="button" data-i18n="nextCue">Próxima deixa</button>
+                    <button class="button button-secondary" id="toggleMultiview" type="button" aria-pressed="false" data-i18n="multiview">Multiview</button>
+                    <button class="button button-secondary" id="openPreflight" type="button" aria-haspopup="dialog" data-i18n="preflight">Checklist</button>
+                </div>
+            </div>
+            <div class="operation-grid">
+                <article class="operation-panel timeline-panel" id="meetingTimeline" aria-labelledby="timelineHeading">
+                    <div class="operation-panel-heading">
+                        <div>
+                            <p class="eyebrow" data-i18n="timelineEyebrow">Sequência</p>
+                            <h3 id="timelineHeading" data-i18n="timelineHeading">Linha do tempo</h3>
+                        </div>
+                        <span class="operation-status" id="timelinePacing" aria-live="polite" data-i18n="timelineNotStarted">Não iniciada</span>
+                        <button class="timeline-toggle" id="timelineToggle" type="button" aria-expanded="true" aria-controls="timelinePanelBody" aria-label="Recolher ritmo da reunião" title="Recolher ritmo da reunião"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                    </div>
+                    <div class="timeline-panel-body" id="timelinePanelBody">
+                        <div class="timeline-track" id="timelineTrack" role="list" aria-label="Sequência editorial"></div>
+                        <div class="timeline-footer">
+                            <span class="timeline-status" id="timelineStatus" data-i18n="timelineAutoHint">O ritmo começa quando o primeiro temporizador é iniciado.</span>
+                            <div class="timeline-actions">
+                                <button class="button button-secondary" id="timelineNextPart" type="button" aria-pressed="false" data-i18n="timelineShowNextPart">Mostrar próxima parte</button>
+                                <button class="button button-secondary" id="timelineReset" type="button" data-i18n="timelineReset">Reiniciar</button>
+                            </div>
+                        </div>
+                        <div class="waveform-markers" id="waveformMarkers" hidden aria-label="Marcadores de áudio"></div>
+                    </div>
+                </article>
+                <article class="operation-panel multiview-panel" id="multiviewPanel" hidden aria-labelledby="multiviewHeading">
+                    <div class="operation-panel-heading">
+                        <div>
+                            <p class="eyebrow" data-i18n="previewProgramEyebrow">Prévia e programa</p>
+                            <h3 id="multiviewHeading" data-i18n="multiviewHeading">Dois quadros, uma decisão</h3>
+                        </div>
+                        <span class="operation-status" id="multiviewStatus" aria-live="polite"></span>
+                    </div>
+                    <div class="multiview-grid">
+                        <article class="multiview-frame" data-view="preview">
+                            <div class="multiview-label" data-i18n="preview">Prévia</div>
+                            <div class="multiview-stage" id="multiviewPreviewStage">
+                                <img id="multiviewPreviewImage" alt="" hidden>
+                                <strong id="multiviewPreviewTitle">-</strong>
+                                <small id="multiviewPreviewMeta"></small>
+                            </div>
+                        </article>
+                        <article class="multiview-frame" data-view="program">
+                            <div class="multiview-label" data-i18n="programOnAir">Programa</div>
+                            <div class="multiview-stage" id="multiviewProgramStage">
+                                <img id="multiviewProgramImage" alt="" hidden>
+                                <strong id="multiviewProgramTitle">-</strong>
+                                <small id="multiviewProgramMeta"></small>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="multiview-footer">
+                        <span class="timeline-status" id="multiviewHint" data-i18n="multiviewHint">A prévia não altera o que está no ar.</span>
+                        <button class="button button-operation-primary" id="multiviewTake" type="button" data-i18n="take">Levar parte ao ar</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <div class="dock-workspace">
+            <nav class="section-rail" id="sectionRail" data-i18n-attr="aria-label:sectionNavigation" aria-label="Seções do painel">
+                <span class="section-rail-title" data-i18n="sectionNavigation">Seções do painel</span>
+                <div class="section-rail-list">
+                    <span class="section-rail-marker" aria-hidden="true"></span>
+                    <button class="section-rail-button section-rail-search" id="openSearchRail" type="button" aria-label="Buscar no painel" title="Buscar no painel">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.6 4.6"/></svg>
+                        <span>Buscar</span>
+                    </button>
+                    <button class="section-rail-button" data-section-target="presentation" type="button" data-i18n-attr="aria-label:navPresentation,title:navPresentation" aria-label="Apresentação" title="Apresentação">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8M12 17v4M9 8l6 3-6 3Z"/></svg>
+                        <span data-i18n="navPresentation">Apresentação</span>
+                    </button>
+                    <button class="section-rail-button" data-section-target="program" type="button" data-i18n-attr="aria-label:navProgram,title:navProgram" aria-label="Programa" title="Programa">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>
+                        <span data-i18n="navProgram">Programa</span>
+                    </button>
+                    <button class="section-rail-button" data-section-target="timer" type="button" data-i18n-attr="aria-label:navTimer,title:navTimer" aria-label="Temporizador" title="Temporizador">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M9 2h6M12 5v3M12 13l3-2"/></svg>
+                        <span data-i18n="navTimer">Temporizador</span>
+                    </button>
+                    <button class="section-rail-button" data-section-target="media" type="button" data-i18n-attr="aria-label:navMedia,title:navMedia" aria-label="Mídia" title="Mídia">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m7 15 3-3 2 2 2-2 3 3M9 9h.01"/></svg>
+                        <span data-i18n="navMedia">Mídia</span>
+                    </button>
+                    <button class="section-rail-button" data-section-target="resource" type="button" data-i18n-attr="aria-label:navQr,title:navQr" aria-label="Código QR" title="Código QR">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM15 14h2v2h-2zM18 14h2v6h-2zM14 18h3v2h-3z"/></svg>
+                        <span data-i18n="navQr">Código QR</span>
+                    </button>
+                    <button class="section-rail-button" data-section-target="speakers" type="button" data-i18n-attr="aria-label:navSpeakers,title:navSpeakers" aria-label="Lower thirds" title="Lower thirds">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-4 2.3-6 5.5-6s5 2 5.5 6M15 8h5M16 12h4M17 16h3"/></svg>
+                        <span data-i18n="navSpeakers">Lower thirds</span>
+                    </button>
+                    <button class="section-rail-button" data-section-target="settings" type="button" data-i18n-attr="aria-label:navSettings,title:navSettings" aria-label="Preferências" title="Preferências">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>
+                        <span data-i18n="navSettings">Preferências</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="dock-sections" id="dockSections">
+            <section class="control-block dock-section presentation-block" data-section-id="presentation" aria-labelledby="presentationHeading">
+                <div class="block-heading">
+                    <div>
+                        <p class="eyebrow">Apresentação</p>
+                        <h2 id="presentationHeading">Acionamento rápido</h2>
+                    </div>
+                    <div class="heading-tools">
+                        <label class="switch-control" title="Mostrar ou ocultar a fonte no OBS">
+                            <input id="visibilityToggle" type="checkbox">
+                            <span class="switch-track"></span>
+                            <span id="visibilityLabel">Oculto</span>
+                        </label>
+                        <button class="section-drag-handle" type="button" title="Arraste para reorganizar" aria-label="Arrastar seção">⋮⋮</button>
+                    </div>
+                </div>
+                <div class="scene-actions" role="group" aria-label="Cenas da apresentação">
+                    <button class="scene-button scene-cover" id="showCover" data-mode="cover" type="button">
+                        <span class="scene-button-label">Capa</span>
+                        <span class="scene-button-hint">Data e leitura</span>
+                    </button>
+                    <button class="scene-button scene-part" id="showSelectedPart" data-mode="part" type="button">
+                        <span class="scene-button-label">Parte</span>
+                        <span class="scene-button-hint">Programa selecionado</span>
+                    </button>
+                    <button class="scene-button scene-hide" id="hideOverlay" type="button">
+                        <span class="scene-button-label">Ocultar</span>
+                        <span class="scene-button-hint">Tela transparente</span>
+                    </button>
+                </div>
+                <div class="on-air-preview" id="onAirPreview" hidden aria-live="polite">
+                    <button class="on-air-preview-jump" id="onAirPreviewJump" type="button" title="Ir para o painel ativo" aria-label="Ir para o painel ativo">↗</button>
+                    <div class="on-air-preview-stage" id="onAirPreviewStage" data-mode="cover"><span id="onAirPreviewLabel">No ar</span><strong id="onAirPreviewTitle">-</strong><small id="onAirPreviewMeta"></small></div>
+                    <p><span class="on-air-preview-dot" aria-hidden="true"></span><strong id="onAirPreviewText">Nenhum conteúdo no ar</strong></p>
+                </div>
+                <p class="control-help">Clique novamente na cena ativa para tirá-la do ar. Arraste ⋮⋮ para mudar a ordem desta seção.</p>
+            </section>
+
+            <section class="control-block dock-section timer-block" data-section-id="timer" aria-labelledby="timerHeading">
+                <div class="block-heading">
+                    <div>
+                        <p class="eyebrow">Temporizador</p>
+                        <h2 id="timerHeading">Relógio da reunião</h2>
+                    </div>
+                    <div class="heading-tools">
+                        <label class="switch-control timer-air-switch" title="Mostrar ou ocultar o relógio no OBS">
+                            <input id="timerVisibilityToggle" type="checkbox">
+                            <span class="switch-track"></span>
+                            <span id="timerVisibilityLabel">Oculto</span>
+                        </label>
+                        <button class="section-drag-handle" type="button" title="Arraste para reorganizar" aria-label="Arrastar seção">⋮⋮</button>
+                    </div>
+                </div>
+                <div class="timer-settings-row">
+                    <label>Exibição
+                        <select id="timerDisplayMode">
+                            <option value="timer">Temporizador</option>
+                            <option value="stopwatch">Cronômetro</option>
+                            <option value="clock">Hora atual</option>
+                        </select>
+                    </label>
+                    <label id="durationField">Duração
+                        <span class="duration-input"><input id="timerDuration" type="text" value="05:00" inputmode="numeric" maxlength="8" aria-label="Duração em minutos e segundos"><button id="timerApplyDuration" type="button">Aplicar</button></span>
+                    </label>
+                </div>
+                <div class="timer-row">
+                    <output class="timer-display" id="timerDisplay" aria-label="Tempo exibido">5:00</output>
+                    <div class="timer-actions">
+                        <button class="button button-timer-start" id="timerStart" type="button">Iniciar</button>
+                        <button class="button button-timer-pause" id="timerPause" type="button">Pausar</button>
+                        <button class="button button-timer-reset" id="timerReset" type="button">Zerar</button>
+                    </div>
+                    <button class="button button-timer-show" id="showTimer" data-mode="timer" type="button">Exibir no OBS</button>
+                </div>
+                <div class="timer-presets" id="timerPresets">
+                    <span>Ajustar</span>
+                    <button class="timer-adjust timer-adjust-remove" data-seconds="-600" type="button">−10 min</button>
+                    <button class="timer-adjust timer-adjust-remove" data-seconds="-300" type="button">−5 min</button>
+                    <button class="timer-adjust timer-adjust-remove" data-seconds="-120" type="button">−2 min</button>
+                    <button class="timer-adjust timer-adjust-add" data-seconds="120" type="button">+2 min</button>
+                    <button class="timer-adjust timer-adjust-add" data-seconds="300" type="button">+5 min</button>
+                    <button class="timer-adjust timer-adjust-add" data-seconds="600" type="button">+10 min</button>
+                </div>
+                <label class="timer-auto" id="timerAutoOption"><input id="timerAutoCover" type="checkbox" checked> <span id="timerAutoCoverLabel">Após 5 segundos em 0:00, mostrar a capa</span></label>
+                <p class="control-help" id="timerModeHelp">O temporizador conta para trás. Você pode alterar a duração e adicionar tempo com os atalhos.</p>
+            </section>
+
+            <section class="control-block dock-section program-block" data-section-id="program" aria-labelledby="programHeading">
+                <div class="block-heading">
+                    <div>
+                        <p class="eyebrow">Programa</p>
+                        <h2 id="programHeading">Parte selecionada</h2>
+                    </div>
+                    <div class="heading-tools">
+                        <label class="switch-control output-switch" title="Mostrar ou ocultar a parte selecionada no OBS">
+                            <input id="programVisibilityToggle" type="checkbox">
+                            <span class="switch-track"></span>
+                            <span id="programVisibilityLabel">Oculta</span>
+                        </label>
+                        <div class="step-buttons" aria-label="Navegar pelas partes">
+                            <button class="icon-button" id="previousPart" type="button" title="Parte anterior">←</button>
+                            <button class="icon-button" id="nextPart" type="button" title="Próxima parte">→</button>
+                        </div>
+                        <button class="section-drag-handle" type="button" title="Arraste para reorganizar" aria-label="Arrastar seção">⋮⋮</button>
+                    </div>
+                </div>
+                <label class="field-label" for="programSelect">Escolha uma parte</label>
+                <select id="programSelect"></select>
+                <div class="program-actions">
+                    <button class="button program-show" id="showProgramPart" data-mode="part" type="button">Exibir no OBS</button>
+                    <button class="button program-add" id="addProgramPart" type="button">Adicionar</button>
+                    <button class="button program-edit" id="editProgramPart" type="button">Editar</button>
+                    <button class="button program-delete" id="deleteProgramPart" type="button">Apagar</button>
+                </div>
+                <div class="program-media-controls" id="programMediaControls" hidden>
+                    <label class="switch-control" id="programImageControl" hidden>
+                        <input id="programImageToggle" type="checkbox">
+                        <span class="switch-track"></span>
+                        <span id="programImageLabel">Mostrar imagem nesta parte</span>
+                    </label>
+                    <label class="switch-control" id="programStudyControl" hidden>
+                        <input id="programStudyToggle" type="checkbox">
+                        <span class="switch-track"></span>
+                        <span id="programStudyLabel">Mostrar detalhes do estudo</span>
+                    </label>
+                    <label class="switch-control" id="programQrControl" hidden>
+                        <input id="programQrToggle" type="checkbox">
+                        <span class="switch-track"></span>
+                        <span id="programQrLabel">Mostrar QR nesta parte</span>
+                    </label>
+                </div>
+                <article class="part-preview" id="partPreview">
+                    <button class="preview-expand-toggle" id="partPreviewToggle" type="button" aria-expanded="false" aria-controls="partPreviewDetails" data-i18n="expandPreview">Detalhes</button>
+                    <div class="preview-details" id="partPreviewDetails" hidden></div>
+                    <p class="section-chip" id="partSection">-</p>
+                    <h3 id="partTitle">Nenhuma parte carregada</h3>
+                    <p class="part-duration" id="partDuration"></p>
+                    <p class="part-detail" id="partDetail"></p>
+                </article>
+            </section>
+
+            <section class="control-block dock-section media-block" data-section-id="media" aria-labelledby="mediaHeading">
+                <div class="block-heading">
+                    <div>
+                        <p class="eyebrow">Mídia</p>
+                        <h2 id="mediaHeading">Mostrar mídias</h2>
+                    </div>
+                    <div class="heading-tools">
+                        <label class="switch-control output-switch" title="Mostrar ou ocultar a mídia no OBS">
+                            <input id="mediaVisibilityToggle" type="checkbox">
+                            <span class="switch-track"></span>
+                            <span id="mediaVisibilityLabel">Oculto</span>
+                        </label>
+                        <label class="switch-control output-switch media-title-control" title="Mostrar o título da imagem no OBS">
+                            <input id="mediaTitleToggle" type="checkbox" disabled>
+                            <span class="switch-track"></span>
+                            <span id="mediaTitleLabel">Título oculto</span>
+                        </label>
+                        <button class="icon-button" id="mediaPrevious" type="button" aria-label="Mídia anterior">←</button>
+                        <button class="icon-button" id="mediaNext" type="button" aria-label="Próxima mídia">→</button>
+                        <button class="section-drag-handle" type="button" title="Arraste para reorganizar" aria-label="Arrastar seção">⋮⋮</button>
+                    </div>
+                </div>
+                <label class="field-label" for="mediaSource">Conteúdo</label>
+                <select id="mediaSource"></select>
+                <div class="program-action-bar">
+                    <button class="button resource-show" id="mediaPlayBtn" type="button">Exibir no OBS</button>
+                    <button class="button button-modal-save" id="mediaAdd" type="button">Adicionar</button>
+                    <button class="button button-secondary" id="mediaEdit" type="button">Editar</button>
+                    <button class="button button-modal-danger" id="mediaDelete" type="button">Excluir</button>
+                    <button class="button button-secondary" id="mediaOverview" type="button">Visão geral</button>
+                </div>
+                <div class="part-preview media-preview" id="mediaPreview">
+                    <button class="preview-expand-toggle" id="mediaPreviewToggle" type="button" aria-expanded="false" aria-controls="mediaPreviewDetails" data-i18n="expandPreview">Detalhes</button>
+                    <div class="preview-details" id="mediaPreviewDetails" hidden></div>
+                    <p class="eyebrow">Mídia selecionada</p>
+                    <strong id="mediaPreviewTitle">Nenhuma mídia selecionada</strong>
+                    <p class="control-help" id="mediaPreviewSource" data-i18n="addMediaHelp">Adicione uma imagem ou vídeo, ou escolha um material oficial.</p>
+                </div>
+            </section>
+
+            <section class="control-block dock-section speaker-block" data-section-id="speakers" aria-labelledby="speakerHeading">
+                <div class="block-heading">
+                    <div>
+                        <p class="eyebrow">Lower thirds</p>
+                        <h2 id="speakerHeading">Até quatro pessoas</h2>
+                    </div>
+                    <div class="heading-tools">
+                        <label class="switch-control output-switch" title="Mostrar ou ocultar as lower thirds selecionadas no OBS">
+                            <input id="speakersVisibilityToggle" type="checkbox">
+                            <span class="switch-track"></span>
+                            <span id="speakersVisibilityLabel">Ocultas</span>
+                        </label>
+                        <span class="slot-count">2 espaços</span>
+                        <button class="section-drag-handle" type="button" title="Arraste para reorganizar" aria-label="Arrastar seção">⋮⋮</button>
+                    </div>
+                </div>
+                <div class="lower-third-layout-controls">
+                    <label>Slots no painel
+                        <select id="speakerSlotCount">
+                            <option value="2">2 lower thirds</option>
+                            <option value="4">4 lower thirds</option>
+                        </select>
+                    </label>
+                    <label>Distribuição
+                        <select id="lowerThirdLayout">
+                            <option value="split">Dividir espaço automaticamente</option>
+                            <option value="manual">Posições manuais</option>
+                        </select>
+                    </label>
+                    <label>Nomes longos
+                        <select id="lowerThirdLongName">
+                            <option value="shrink">Reduzir a fonte</option>
+                            <option value="grow">Aumentar a altura</option>
+                        </select>
+                    </label>
+                    <label class="apply-speaker-position" id="applySpeakerPositionField">Aplicar posição
+                        <span><select id="applySpeakerPosition"><option value="left">Esquerda</option><option value="center" selected>Centro</option><option value="right">Direita</option></select><button class="button" id="applySpeakerPositionToAll" type="button">Aplicar a todas</button></span>
+                    </label>
+                </div>
+                <div class="speaker-batch-controls" aria-label="Exibição conjunta de lower thirds">
+                    <div>
+                        <p class="eyebrow">Exibição conjunta</p>
+                        <p class="control-help">Selecione de 1 a 4 lower thirds para exibir ao mesmo tempo.</p>
+                    </div>
+                    <div class="speaker-batch-selection" id="speakerBatchSelection">
+                        <button class="speaker-batch-option" data-batch-index="0" type="button" aria-pressed="false">LT 1</button>
+                        <button class="speaker-batch-option" data-batch-index="1" type="button" aria-pressed="false">LT 2</button>
+                        <button class="speaker-batch-option" data-batch-index="2" type="button" aria-pressed="false">LT 3</button>
+                        <button class="speaker-batch-option" data-batch-index="3" type="button" aria-pressed="false">LT 4</button>
+                    </div>
+                    <button class="button speaker-batch-show" id="showSelectedSpeakers" type="button">Exibir selecionadas</button>
+                </div>
+                <div class="speaker-grid">
+                    <article class="speaker-slot" data-slot="0">
+                        <div class="slot-heading"><strong>LT 1</strong><span class="slot-actions"><button class="slot-update" data-slot-update="0" type="button" hidden>Atualizar</button><button class="slot-air" data-slot-action="0" type="button">Exibir</button></span></div>
+                        <label class="field-label" for="speakerName0">Nome</label>
+                        <input id="speakerName0" data-speaker-field="name" data-index="0" type="text" maxlength="90" autocomplete="off" placeholder="Opcional">
+                        <label class="slot-description-label" for="speakerDescription0"><span>Descrição</span><span><input id="showDescription0" data-speaker-field="showDescription" data-index="0" type="checkbox" checked> mostrar</span></label>
+                        <input id="speakerDescription0" data-speaker-field="description" data-index="0" type="text" maxlength="160" autocomplete="off" placeholder="Opcional">
+                        <label class="speaker-position-field">Posição<select data-speaker-position="0"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+                    </article>
+                    <article class="speaker-slot" data-slot="1">
+                        <div class="slot-heading"><strong>LT 2</strong><span class="slot-actions"><button class="slot-update" data-slot-update="1" type="button" hidden>Atualizar</button><button class="slot-air" data-slot-action="1" type="button">Exibir</button></span></div>
+                        <label class="field-label" for="speakerName1">Nome</label>
+                        <input id="speakerName1" data-speaker-field="name" data-index="1" type="text" maxlength="90" autocomplete="off" placeholder="Opcional">
+                        <label class="slot-description-label" for="speakerDescription1"><span>Descrição</span><span><input id="showDescription1" data-speaker-field="showDescription" data-index="1" type="checkbox" checked> mostrar</span></label>
+                        <input id="speakerDescription1" data-speaker-field="description" data-index="1" type="text" maxlength="160" autocomplete="off" placeholder="Opcional">
+                        <label class="speaker-position-field">Posição<select data-speaker-position="1"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+                    </article>
+                    <article class="speaker-slot" data-slot="2">
+                        <div class="slot-heading"><strong>LT 3</strong><span class="slot-actions"><button class="slot-update" data-slot-update="2" type="button" hidden>Atualizar</button><button class="slot-air" data-slot-action="2" type="button">Exibir</button></span></div>
+                        <label class="field-label" for="speakerName2">Nome</label>
+                        <input id="speakerName2" data-speaker-field="name" data-index="2" type="text" maxlength="90" autocomplete="off" placeholder="Opcional">
+                        <label class="slot-description-label" for="speakerDescription2"><span>Descrição</span><span><input id="showDescription2" data-speaker-field="showDescription" data-index="2" type="checkbox" checked> mostrar</span></label>
+                        <input id="speakerDescription2" data-speaker-field="description" data-index="2" type="text" maxlength="160" autocomplete="off" placeholder="Opcional">
+                        <label class="speaker-position-field">Posição<select data-speaker-position="2"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+                    </article>
+                    <article class="speaker-slot" data-slot="3">
+                        <div class="slot-heading"><strong>LT 4</strong><span class="slot-actions"><button class="slot-update" data-slot-update="3" type="button" hidden>Atualizar</button><button class="slot-air" data-slot-action="3" type="button">Exibir</button></span></div>
+                        <label class="field-label" for="speakerName3">Nome</label>
+                        <input id="speakerName3" data-speaker-field="name" data-index="3" type="text" maxlength="90" autocomplete="off" placeholder="Opcional">
+                        <label class="slot-description-label" for="speakerDescription3"><span>Descrição</span><span><input id="showDescription3" data-speaker-field="showDescription" data-index="3" type="checkbox" checked> mostrar</span></label>
+                        <input id="speakerDescription3" data-speaker-field="description" data-index="3" type="text" maxlength="160" autocomplete="off" placeholder="Opcional">
+                        <label class="speaker-position-field">Posição<select data-speaker-position="3"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+                    </article>
+                </div>
+                <p class="control-help">Ative ou remova cada slot pelo próprio botão. As LTs podem funcionar juntas e ocultam a apresentação principal.</p>
+            </section>
+
+            <section class="control-block dock-section resource-block" data-section-id="resource" aria-labelledby="resourceHeading" hidden>
+                <div class="block-heading">
+                    <div><p class="eyebrow">Código QR</p><h2 id="resourceHeading">Material para leitura</h2></div>
+                    <div class="heading-tools">
+                        <label class="switch-control output-switch" title="Mostrar ou ocultar o código QR no OBS">
+                            <input id="resourceVisibilityToggle" type="checkbox">
+                            <span class="switch-track"></span>
+                            <span id="resourceVisibilityLabel">Oculto</span>
+                        </label>
+                        <div class="step-buttons" aria-label="Navegar pelos materiais QR">
+                            <button class="icon-button" id="resourcePrevious" type="button" aria-label="Material anterior" title="Material anterior">←</button>
+                            <button class="icon-button" id="resourceNext" type="button" aria-label="Próximo material" title="Próximo material">→</button>
+                        </div>
+                        <button class="section-drag-handle" type="button" title="Arraste para reorganizar" aria-label="Arrastar seção">⋮⋮</button>
+                    </div>
+                </div>
+                <label class="field-label" for="resourceSource">Conteúdo</label>
+                <select id="resourceSource"></select>
+                <div class="resource-navigation" aria-label="Navegação de materiais QR">
+                    <button class="button resource-manage" id="resourceAdd" type="button">Adicionar</button>
+                    <button class="button resource-manage" id="resourceEdit" type="button">Editar</button>
+                    <button class="button resource-delete" id="resourceDelete" type="button">Excluir</button>
+                </div>
+                <div class="resource-fields">
+                    <label>Título<input id="resourceTitle" type="text" maxlength="180" placeholder="Título que aparecerá na tela"></label>
+                    <label>Link<input id="resourceUrl" type="url" maxlength="900" placeholder="https://www.jw.org/..."></label>
+                </div>
+                <button class="button resource-show" id="showResource" data-mode="qr" type="button">Exibir QR no OBS</button>
+                <p class="control-help">As referências reconhecidas são preenchidas automaticamente. Escolha Personalizado para usar qualquer título e link.</p>
+            </section>
+
+            <section class="control-block dock-section settings-block" data-section-id="settings" aria-labelledby="settingsHeading">
+                <div class="block-heading">
+                    <div>
+                        <p class="eyebrow">Preferências</p>
+                        <h2 id="settingsHeading">Exibição e desempenho</h2>
+                    </div>
+                    <button class="section-drag-handle" type="button" title="Arraste para reorganizar" aria-label="Arrastar seção">⋮⋮</button>
+                </div>
+                <div class="settings-overview" aria-label="Resumo das configurações">
+                    <span><small>Perfil</small><strong id="settingsProfileSummary">Leve</strong></span>
+                    <span><small>Tema</small><strong id="settingsThemeSummary">Claro</strong></span>
+                    <span><small>Grade</small><strong id="settingsGridSummary">3 divisões</strong></span>
+                </div>
+                <button class="button settings-open-panel" id="openSettingsPanel" type="button">Personalizar painel</button>
+                <p class="control-help" id="performanceHint">As mudanças feitas no menu só entram em vigor ao clicar em Aplicar.</p>
+            </section>
+            </div>
+        </div>
+
+        <footer class="app-footer">
+            <span id="lastUpdated">-</span>
+            <span class="app-version" id="appVersion" title="Versão pública">v1.1.0</span>
+            <span class="independence-note" id="projectNotice">Projeto independente, sem vínculo com JW.ORG, com as Testemunhas de Jeová ou com a Watch Tower Bible and Tract Society.</span>
+            <a id="sourceLink" href="https://wol.jw.org/" target="_blank" rel="noreferrer">Abrir fonte oficial</a>
+        </footer>
+    </main>
+
+    <div class="priority-hud" id="priorityHud" popover="manual" aria-live="polite">
+        <div class="live-indicator priority-live-indicator" id="priorityLiveIndicator" role="status" aria-live="polite" aria-hidden="true" hidden>
+            <span class="live-indicator-dot" aria-hidden="true"></span>
+            <strong id="priorityLiveIndicatorLabel">VIVO</strong>
+        </div>
+        <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+        <div class="video-mini-player" id="videoMiniPlayer" hidden>
+            <div class="mini-player-info">
+                <span class="mini-player-status" id="miniPlayerStatus">Em exibição</span>
+                <span class="mini-player-title" id="miniPlayerTitle">-</span>
+            </div>
+            <div class="mini-player-controls">
+                <button class="mini-ctrl mini-play-pause" data-video-control id="miniPlayPause" type="button" data-playback-state="playing" aria-label="Pausar" title="Pausar"><svg class="media-icon media-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z"/></svg><svg class="media-icon media-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+                <button class="mini-ctrl mini-seek-control" data-video-control id="miniRewind10" type="button" title="Retroceder 10s" aria-label="Retroceder 10 segundos"><svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7H4v4M4 11a8 8 0 1 0 3-6"/></svg><small>10</small></button>
+                <button class="mini-ctrl mini-seek-control" data-video-control id="miniForward15" type="button" title="Avançar 15s" aria-label="Avançar 15 segundos"><svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h4v4m0 0a8 8 0 1 1-3-6"/></svg><small>15</small></button>
+                <div class="mini-player-progress" data-video-control>
+                    <div class="mini-progress-bar" id="miniProgressBar"></div>
+                    <span class="progress-visual-thumb" aria-hidden="true"></span>
+                    <input type="range" class="mini-progress-input" id="miniProgressInput" name="miniProgress" min="0" max="100" value="0" aria-label="Posição da mídia">
+                </div>
+                <input data-video-control type="range" id="miniVolume" name="miniVolume" min="0" max="100" value="100" class="mini-volume" title="Volume" aria-label="Volume do painel">
+                <span data-video-control class="mini-player-time" id="miniPlayerTime">0:00/0:00</span>
+                <button class="mini-ctrl" id="miniExpand" type="button" title="Tela cheia" aria-label="Abrir mídia maximizada"><svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m18 0v5h-5"/></svg></button>
+                <button class="mini-ctrl" id="miniClose" type="button" title="Fechar" aria-label="Ocultar mídia"><svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+            </div>
+        </div>
+    </div>
+
+    <dialog class="modal editor-modal" id="programDialog">
+        <form method="dialog" id="programForm">
+            <div class="modal-heading">
+                <div><p class="eyebrow">Programa</p><h2 id="programDialogTitle">Adicionar parte</h2></div>
+                <button class="modal-close" type="button" value="cancel" aria-label="Fechar">×</button>
+            </div>
+            <div class="modal-body">
+            <input id="programEditId" type="hidden">
+            <label>Seção
+                <select id="programSection">
+                    <option value="DISCURSO PÚBLICO">Discurso público</option>
+                    <option value="ESTUDO DE A SENTINELA">Estudo de A Sentinela</option>
+                    <option value="TESOUROS DA PALAVRA DE DEUS">Tesouros da Palavra de Deus</option>
+                    <option value="FAÇA SEU MELHOR NO MINISTÉRIO">Faça seu melhor no ministério</option>
+                    <option value="NOSSA VIDA CRISTÃ">Nossa Vida Cristã</option>
+                </select>
+            </label>
+            <label>Título<input id="programTitle" type="text" maxlength="240" required></label>
+            <label>Tempo<input id="programTime" type="text" maxlength="20" placeholder="Ex.: 10 min"></label>
+            <label>Descrição<p class="field-help">O texto que aparecerá abaixo do título na tela.</p><textarea id="programDetail" maxlength="800" rows="5"></textarea></label>
+            <div class="editor-display-options">
+                <p class="eyebrow">Elementos exibidos</p>
+                <div class="settings-dialog-grid">
+                    <label>Título<select id="programShowTitle"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                    <label>Duração<select id="programShowDuration"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                    <label>Descrição<select id="programShowDetail"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                    <label>Imagem<select id="programShowImage"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                    <label>QR code<select id="programShowQr"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                    <label>Dados opcionais<select id="programShowStudy"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                </div>
+            </div>
+            <div class="editor-study-fields" id="editorStudyFields">
+                <p class="eyebrow">Dados opcionais do estudo</p>
+                <label>Livro ou obra<input id="programStudyBook" type="text" maxlength="180" placeholder="Ex.: Aprenda com as Histórias da Bíblia"></label>
+                <label>Capítulo, seção ou personagem<input id="programStudyContext" type="text" maxlength="120" placeholder="Ex.: 6 REBECA"></label>
+                <label>Subtítulo ou título da história<input id="programStudyTitle" type="text" maxlength="240" placeholder="Ex.: Ela aceitou ir para uma terra distante"></label>
+            </div>
+            <div class="editor-image-field" id="programImageField">
+                <p class="eyebrow">Imagem personalizada</p>
+                <label>Substituir imagem<input id="programImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                <label id="programImageUrlField">Link para substituir a imagem<input id="programImageUrl" type="url" maxlength="900" placeholder="https://.../imagem.jpg"></label>
+                <p class="field-help">A imagem será salva em cache/external, separada do cache oficial da semana.</p>
+            </div>
+            <div class="editor-qr-field" id="programQrSource">
+                <p class="eyebrow">Material QR personalizado</p>
+                <label>Título do material<input id="programQrTitle" type="text" maxlength="180" placeholder="Título para o QR code"></label>
+                <label>Link do material<input id="programQrUrl" type="url" maxlength="900" placeholder="https://.../"></label>
+                <p class="field-help">Preencha quando esta parte não tiver um material reconhecido automaticamente.</p>
+            </div>
+            <div class="editor-preview" id="programDialogPreview" aria-live="polite">
+                <p class="eyebrow">Pré-visualização da saída</p>
+                <strong id="programPreviewTitle">Título da parte</strong>
+                <span id="programPreviewStudy"></span>
+                <span id="programPreviewMeta">(10 min)</span>
+                <p id="programPreviewDetail">Os detalhes aparecerão aqui.</p>
+                <div class="editor-preview-media" id="programPreviewMedia" hidden>
+                    <img id="programPreviewImage" alt="Pré-visualização da imagem" hidden>
+                    <div class="editor-preview-qr-card" id="programPreviewQrCard" hidden>
+                        <div class="editor-preview-qr" id="programPreviewQr" aria-label="Pré-visualização do código QR"></div>
+                        <div class="editor-preview-qr-copy">
+                            <span class="eyebrow">Prévia do código</span>
+                            <strong id="programPreviewQrTitle">Material para leitura</strong>
+                            <small id="programPreviewQrUrl"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="modal-actions"><button class="button button-modal-cancel" type="button" value="cancel">Cancelar</button><button class="button button-modal-save" id="saveProgramPart" type="submit" value="default">Salvar</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="modal editor-modal" id="resourceDialog">
+        <form method="dialog" id="resourceForm">
+            <div class="modal-heading">
+                <div><p class="eyebrow">Código QR</p><h2 id="resourceDialogTitle">Adicionar material</h2></div>
+                <button class="modal-close" type="button" value="cancel" aria-label="Fechar">×</button>
+            </div>
+            <div class="modal-body">
+            <input id="resourceEditId" type="hidden">
+            <label>Rótulo<input id="resourceDialogLabel" type="text" maxlength="100" placeholder="Material para leitura"></label>
+            <label>Título<input id="resourceDialogName" type="text" maxlength="180" required placeholder="Título da apresentação"></label>
+            <label>Descrição<p class="field-help">Texto opcional exibido no modo detalhado.</p><input id="resourceDialogSubtitle" type="text" maxlength="180" placeholder="Descrição curta"></label>
+            <label>Link<input id="resourceDialogUrl" type="url" maxlength="900" required placeholder="https://www.jw.org/..."></label>
+            <label>Texto sob o QR<input id="resourceDialogCaption" type="text" maxlength="100" placeholder="Leia no site"></label>
+            </div>
+            <div class="modal-actions"><button class="button button-modal-cancel" type="button" value="cancel">Cancelar</button><button class="button button-modal-save" type="submit">Salvar</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="modal confirm-modal" id="confirmDialog">
+        <form method="dialog" id="confirmForm">
+            <p class="eyebrow">Confirmação</p>
+            <h2 id="confirmTitle">Apagar esta parte?</h2>
+            <p id="confirmMessage">Esta alteração fica salva no programa local.</p>
+            <div class="modal-actions"><button class="button button-modal-cancel" type="button" value="cancel">Cancelar</button><button class="button button-modal-danger" id="confirmAction" type="submit" value="default">Confirmar</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="modal settings-modal" id="settingsDialog">
+        <form class="settings-dialog-content" id="settingsForm" method="dialog">
+            <div class="modal-heading">
+                <div><p class="eyebrow">Configurações</p><h2>Personalizar painel</h2></div>
+                <button class="modal-close" id="closeSettings" type="button" aria-label="Fechar">×</button>
+            </div>
+            <div class="settings-workspace">
+                <nav class="settings-nav" aria-label="Categorias das configurações">
+                    <button class="settings-nav-button is-active" data-settings-page="general" type="button">Geral</button>
+                    <button class="settings-nav-button" data-settings-page="panels" type="button">Painéis</button>
+                    <button class="settings-nav-button" data-settings-page="layout" type="button">Grade e painel</button>
+                    <button class="settings-nav-button" data-settings-page="lower-thirds" type="button">Lower thirds</button>
+                    <button class="settings-nav-button" data-settings-page="qr-codes" type="button">Códigos QR</button>
+                    <button class="settings-nav-button" data-settings-page="graphs" type="button">Gráficos</button>
+                    <button class="settings-nav-button" data-settings-page="sources" type="button">Fontes</button>
+                    <button class="settings-nav-button" data-settings-page="operation" type="button">Operação</button>
+                    <button class="settings-nav-button" data-settings-page="shortcuts" type="button">Atalhos</button>
+                    <button class="settings-nav-button" data-settings-page="reset" type="button">Restaurar</button>
+                </nav>
+                <div class="settings-pages">
+                    <section class="settings-page is-active" data-settings-panel="general">
+                        <div class="settings-page-heading"><p class="eyebrow">Geral</p><h3>Exibição e desempenho</h3><p>Estas escolhas afetam o painel ou a saída do OBS conforme indicado.</p></div>
+                        <div class="settings-dialog-grid">
+                            <label><span data-i18n="performanceProfile">Perfil de desempenho</span><select id="quickPerformanceMode"><option value="low">Leve</option><option value="normal">Normal</option><option value="full">Completo</option><option value="custom">Personalizado</option></select></label>
+                            <label><span data-i18n="panelScale">Escala do painel</span><select id="quickPanelScale"><option value="small">Pequena</option><option value="normal">Normal</option><option value="large">Grande</option></select></label>
+                            <label><span data-i18n="overlayScale">Escala da saída OBS</span><select id="quickOverlayScale"><option value="small">Pequena</option><option value="normal">Normal</option><option value="large">Grande</option></select></label>
+                            <label>Tema do painel<select id="quickPanelTheme"><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+                            <label>Semanas no cache<select id="quickCacheWeeks"><option value="3">3 semanas</option><option value="5">5 semanas</option><option value="8">8 semanas</option><option value="12">12 semanas</option><option value="26">26 semanas</option><option value="52">52 semanas</option></select></label>
+                            <label>Qualidade de vídeo<select id="videoQuality"><option value="1080p">1080p (Alta)</option><option value="720p">720p (Média)</option><option value="480p">480p (Baixa)</option><option value="360p">360p</option><option value="240p">240p</option></select></label>
+                            <label>Atraso para mostrar a capa<span class="settings-number-field"><input id="quickAutoCoverDelay" type="number" min="0" max="120" step="1" inputmode="numeric"><span>segundos</span></span></label>
+                        </div>
+                        <div class="performance-custom" id="performanceCustom">
+                            <p class="eyebrow">Ajustes do perfil</p>
+                            <div class="settings-dialog-grid">
+                                <label>Animações<select id="performanceAnimations"><option value="off">Desativadas</option><option value="reduced">Reduzidas</option><option value="full">Completas</option></select></label>
+                                <label>Fontes online<select id="performanceOnlineFonts"><option value="true">Ativadas</option><option value="false">Desativadas</option></select></label>
+                                <label>Atualização do overlay<select id="performanceFastUpdates"><option value="true">Rápida</option><option value="false">Econômica</option></select></label>
+                            </div>
+                        </div>
+                        <p class="settings-note">O perfil Leve funciona totalmente com os recursos já salvos. O Completo ativa fontes oficiais e animações mais suaves.</p>
+                    </section>
+                    <section class="settings-page" data-settings-panel="panels" hidden>
+                        <div class="settings-page-heading"><p class="eyebrow">Painéis</p><h3>Cartões na tela inicial</h3><p>Escolha quais ferramentas ficam disponíveis no dock. A ordem padrão continua a mesma quando todos estão ativos.</p></div>
+                        <div class="settings-dialog-grid panel-visibility-grid" id="sectionVisibilityFields">
+                            <label>Apresentação<select data-section-visibility="presentation"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                            <label>Temporizador<select data-section-visibility="timer"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                            <label>Programa<select data-section-visibility="program"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                            <label>Mídia<select data-section-visibility="media"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                            <label>Lower thirds<select data-section-visibility="speakers"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                            <label>Códigos QR<select data-section-visibility="resource"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                            <label>Preferências<select data-section-visibility="settings"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                        </div>
+                    </section>
+                    <section class="settings-page" data-settings-panel="layout" hidden>
+                        <div class="settings-page-heading"><p class="eyebrow">Grade e painel</p><h3>Organização da tela inicial</h3><p>A quantidade solicitada é reduzida automaticamente quando o dock fica estreito.</p></div>
+                        <div class="settings-dialog-grid">
+                            <label>Divisões da grade<select id="gridColumns"><option value="2">2 divisões</option><option value="3">3 divisões</option><option value="4">4 divisões</option><option value="5">5 divisões</option><option value="6">6 divisões</option></select></label>
+                            <label>Indicador no ar<select id="liveIndicatorStyle"><option value="dot">Somente símbolo</option><option value="vivo">Símbolo + VIVO</option><option value="live">Símbolo + LIVE</option></select></label>
+                            <label>Posição do indicador<select id="liveIndicatorPosition"><option value="top-right">Superior direita</option><option value="top-left">Superior esquerda</option><option value="bottom-right">Inferior direita</option><option value="bottom-left">Inferior esquerda</option></select></label>
+                        </div>
+                        <div class="section-size-settings">
+                            <p class="eyebrow">Largura de cada seção</p>
+                            <div class="section-size-grid">
+                                <label>Apresentação<select data-section-size="presentation"></select></label>
+                                <label>Temporizador<select data-section-size="timer"></select></label>
+                                <label>Programa<select data-section-size="program"></select></label>
+                                <label>Código QR<select data-section-size="resource"></select></label>
+                                <label>Lower thirds<select data-section-size="speakers"></select></label>
+                                <label>Preferências<select data-section-size="settings"></select></label>
+                            </div>
+                            <p class="eyebrow section-height-label">Altura mínima</p>
+                            <div class="section-size-grid">
+                                <label>Apresentação<select data-section-height="presentation"></select></label>
+                                <label>Temporizador<select data-section-height="timer"></select></label>
+                                <label>Programa<select data-section-height="program"></select></label>
+                                <label>Código QR<select data-section-height="resource"></select></label>
+                                <label>Lower thirds<select data-section-height="speakers"></select></label>
+                                <label>Preferências<select data-section-height="settings"></select></label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-page" data-settings-panel="lower-thirds" hidden>
+                        <div class="settings-page-heading"><p class="eyebrow">Lower thirds</p><h3>Distribuição e leitura</h3><p>As mesmas preferências rápidas do cartão, reunidas aqui para configurar antes da operação.</p></div>
+                        <div class="settings-dialog-grid">
+                            <label>Slots disponíveis<select id="quickSpeakerSlotCount"><option value="2">2 lower thirds</option><option value="4">4 lower thirds</option></select></label>
+                            <label>Distribuição<select id="quickLowerThirdLayout"><option value="split">Dividir automaticamente</option><option value="manual">Posições manuais</option></select></label>
+                            <label>Nomes longos<select id="quickLowerThirdLongName"><option value="shrink">Reduzir a fonte</option><option value="grow">Aumentar a altura</option></select></label>
+                        </div>
+                        <div class="section-size-settings" id="quickSpeakerPositions">
+                            <p class="eyebrow">Posição manual por slot</p>
+                            <div class="section-size-grid">
+                                <label>LT 1<select data-quick-speaker-position="0"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+                                <label>LT 2<select data-quick-speaker-position="1"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+                                <label>LT 3<select data-quick-speaker-position="2"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+                                <label>LT 4<select data-quick-speaker-position="3"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-page" data-settings-panel="qr-codes" hidden>
+                        <div class="settings-page-heading"><p class="eyebrow">Códigos QR</p><h3>Materiais e links</h3><p>Ative o cartão na tela inicial e escolha quais referências automáticas poderão ser exibidas.</p></div>
+                        <div class="settings-dialog-grid">
+                            <label>Cartão QR na tela inicial<select id="qrPanelEnabled"><option value="true">Mostrar</option><option value="false">Ocultar</option></select></label>
+                            <label>QR dentro de partes compatíveis<select id="qrInPartEnabled"><option value="true">Permitir</option><option value="false">Não permitir</option></select></label>
+                            <label>Referências automáticas<select id="qrSelectionMode"><option value="all">Todas as reconhecidas</option><option value="selected">Somente as selecionadas</option></select></label>
+                            <label>Detalhes na tela<select id="qrDisplayMode"><option value="simple">Simples: título e QR</option><option value="detailed">Detalhada: título, descrição e QR</option></select></label>
+                            <label>Materiais múltiplos do estudo<select id="studyMaterialRotationMode"><option value="manual">Manual: usar o primeiro</option><option value="auto">Automático: alternar materiais</option></select></label>
+                            <label>Tempo de alternância<input id="studyMaterialRotationSeconds" type="number" min="2" max="120" step="1" value="5"><small>Segundos entre seção, história, imagem e QR.</small></label>
+                        </div>
+                        <div class="qr-part-list" id="qrPartList"></div>
+                        <div class="part-visual-list" id="partVisualList"></div>
+                        <p class="settings-note">A opção Personalizado permanece disponível para criar uma tela com qualquer título e link válido.</p>
+                    </section>
+                    <section class="settings-page" data-settings-panel="graphs" hidden>
+                        <div class="settings-page-heading"><p class="eyebrow">Gráficos</p><h3>Saída e reprodução</h3><p>Escolha o motor visual usado no preview local e no navegador do OBS.</p></div>
+                        <div class="settings-dialog-grid">
+                            <label>Resolução da saída<select id="outputResolution"><option value="auto">Automática (OBS)</option><option value="720p">1280 x 720</option><option value="1080p">1920 x 1080</option><option value="4k">3840 x 2160</option></select></label>
+                            <label>Player no painel<select id="panelVideoEngine"><option value="native">Padrão do navegador</option><option value="plyr">Plyr estilizado</option></select></label>
+                            <label>Player no OBS<select id="overlayVideoEngine"><option value="plyr">Plyr estilizado</option><option value="native">Padrão do navegador</option></select></label>
+                        </div>
+                        <div class="settings-metrics" id="settingsMetrics"></div>
+                        <div class="settings-chart" aria-label="Perfil de desempenho">
+                            <div><span>Animações</span><i id="graphAnimations"></i></div>
+                            <div><span>Fonte online</span><i id="graphFonts"></i></div>
+                            <div><span>Atualização</span><i id="graphUpdates"></i></div>
+                        </div>
+                    </section>
+                    <section class="settings-page" data-settings-panel="sources" hidden>
+                        <div class="settings-page-heading"><p class="eyebrow">Fontes e compatibilidade</p><h3>Origem das mídias</h3><p>O conteúdo oficial é prioritário. Playlist e cache local são complementos opcionais e nunca substituem dados válidos da semana.</p></div>
+                        <div class="settings-dialog-grid">
+                            <label>Idioma do conteúdo<select id="sourceLanguage" aria-describedby="sourceLanguageHelp"></select><small id="sourceLanguageHelp">Altera a fonte usada na próxima atualização da semana.</small></label>
+                            <label>Prioridade da fonte<select id="officialFirst"><option value="true">Oficial primeiro</option><option value="false">Preferir complemento quando disponível</option></select></label>
+                            <label>Playlists JW Library<select id="allowPlaylist"><option value="true">Permitir importação</option><option value="false">Desativar importação</option></select></label>
+                            <label>Cache local do JW Library<select id="jwLibraryMode"><option value="off">Desativado</option><option value="fallback">Usar somente como fallback</option></select></label>
+                            <label><span data-i18n="mediaDownloadLabel">Baixar mídias neste computador</span><select id="mediaDownloadEnabled" name="mediaDownloadEnabled"><option value="true" data-i18n="enabled">Ativado</option><option value="false" data-i18n="disabled">Desativado</option></select></label>
+                            <label>Revalidar cache<span class="settings-number-field"><input id="cacheRevalidateHours" type="number" min="1" max="720" step="1" inputmode="numeric"><span>horas</span></span></label>
+                            <label><span data-i18n="wolCatalogMode">Catálogo bibliográfico WOL</span><select id="wolCatalogMode"><option value="suggest" data-i18n="wolCatalogSuggest">Complementar referências reconhecidas</option><option value="off" data-i18n="wolCatalogDisabled">Desativado</option></select></label>
+                            <label><span data-i18n="wolCatalogRefreshDays">Atualizar catálogo a cada</span><span class="settings-number-field"><input id="wolCatalogRefreshDays" type="number" min="1" max="30" step="1" inputmode="numeric"><span data-i18n="days">dias</span></span></label>
+                        </div>
+                        <p class="settings-note" id="jwLibraryStatus">Verificando a disponibilidade local do JW Library.</p>
+                        <div class="settings-inline-action"><p class="settings-note" id="wolCatalogStatus" data-i18n="wolCatalogStatusMissing">O catálogo WOL ainda não foi atualizado.</p><button class="button button-modal-save" id="refreshWolCatalog" type="button" data-i18n="wolCatalogRefresh">Atualizar catálogo</button></div>
+                    </section>
+                    <section class="settings-page" data-settings-panel="operation" hidden>
+                        <div class="settings-page-heading"><p class="eyebrow" data-i18n="operationEyebrow">Operação</p><h3 data-i18n="operationSettingsHeading">Operação assistida</h3><p data-i18n="operationSettingsDescription">Configure os recursos que ajudam o operador sem alterar automaticamente o que está no ar.</p></div>
+                        <div class="settings-dialog-grid">
+                            <label><span data-i18n="nextCueBehaviorLabel">Comportamento da próxima deixa</span><select id="nextCueBehavior" name="nextCueBehavior"><option value="preview" data-i18n="nextCuePreview">Somente preparar</option><option value="air" data-i18n="nextCueAir">Preparar e colocar no ar</option></select></label>
+                            <label><span data-i18n="timelineEnabledLabel">Linha do tempo</span><select id="timelineEnabled" name="timelineEnabled"><option value="true" data-i18n="enabled">Ativada</option><option value="false" data-i18n="disabled">Desativada</option></select></label>
+                            <label><span data-i18n="timelineAutomaticLabel">Ritmo automático</span><select id="timelineAutomatic" name="timelineAutomatic"><option value="true" data-i18n="enabled">Ativado</option><option value="false" data-i18n="disabled">Desativado</option></select></label>
+                            <label><span data-i18n="timelineOpeningLabel">Comentários iniciais</span><span class="settings-number-field"><input id="timelineOpeningSeconds" name="timelineOpeningSeconds" type="number" min="30" max="3600" step="30" inputmode="numeric"><span data-i18n="seconds">segundos</span></span></label>
+                            <label><span data-i18n="timelineAutoPrepareLabel">Preparação automática</span><select id="timelineAutoPrepare" name="timelineAutoPrepare"><option value="true" data-i18n="enabled">Ativada</option><option value="false" data-i18n="disabled">Desativada</option></select></label>
+                            <label><span data-i18n="timelineAutoStartOnHideLabel">Contar a parte ao ocultar a cena</span><select id="timelineAutoStartOnHide" name="timelineAutoStartOnHide"><option value="true" data-i18n="enabled">Ativada</option><option value="false" data-i18n="disabled">Desativada</option></select></label>
+                            <label><span data-i18n="timelineSongCompleteLabel">Cântico concluído a partir de</span><span class="settings-number-field"><input id="timelineSongCompletePercent" name="timelineSongCompletePercent" type="number" min="50" max="100" step="1" inputmode="numeric"><span>%</span></span></label>
+                            <label><span data-i18n="timelinePrepareLeadLabel">Antecedência do cântico</span><span class="settings-number-field"><input id="timelinePrepareLeadSeconds" name="timelinePrepareLeadSeconds" type="number" min="0" max="300" step="1" inputmode="numeric"><span data-i18n="seconds">segundos</span></span></label>
+                            <label><span data-i18n="timelinePrepareAfterHideLabel">Atraso após ocultar</span><span class="settings-number-field"><input id="timelinePrepareAfterHideSeconds" name="timelinePrepareAfterHideSeconds" type="number" min="0" max="3600" step="30" inputmode="numeric"><span data-i18n="seconds">segundos</span></span></label>
+                            <label><span data-i18n="timelineUnknownPolicyLabel">Duração desconhecida</span><select id="timelineUnknownPolicy" name="timelineUnknownPolicy"><option value="exclude" data-i18n="timelineUnknownExclude">Não calcular atraso</option><option value="indeterminate" data-i18n="timelineUnknownIndeterminate">Mostrar indeterminado</option></select></label>
+                            <label><span data-i18n="timelinePacingToleranceLabel">Tolerância no ritmo</span><span class="settings-number-field"><input id="timelinePacingToleranceSeconds" name="timelinePacingToleranceSeconds" type="number" min="5" max="300" step="5" inputmode="numeric"><span data-i18n="seconds">segundos</span></span></label>
+                            <label><span data-i18n="timelinePacingWarningLabel">Limite de atenção</span><span class="settings-number-field"><input id="timelinePacingWarningSeconds" name="timelinePacingWarningSeconds" type="number" min="30" max="1800" step="10" inputmode="numeric"><span data-i18n="seconds">segundos</span></span></label>
+                            <label><span data-i18n="multiviewEnabledLabel">Multiview</span><select id="multiviewEnabled" name="multiviewEnabled"><option value="true" data-i18n="enabled">Ativado</option><option value="false" data-i18n="disabled">Desativado</option></select></label>
+                            <label><span data-i18n="preflightEnabledLabel">Checklist pré-reunião</span><select id="preflightEnabled" name="preflightEnabled"><option value="true" data-i18n="enabled">Ativado</option><option value="false" data-i18n="disabled">Desativado</option></select></label>
+                            <label><span data-i18n="touchGesturesLabel">Gestos de toque</span><select id="touchGestures" name="touchGestures"><option value="false" data-i18n="disabled">Desativados</option><option value="true" data-i18n="enabled">Ativados</option></select></label>
+                            <label><span data-i18n="waveformMarkersLabel">Marcadores de áudio</span><select id="waveformMarkersSetting" name="waveformMarkers"><option value="auto" data-i18n="automatic">Automáticos quando disponíveis</option><option value="off" data-i18n="disabled">Desativados</option></select></label>
+                            <label><span data-i18n="touchLongPressLabel">Toque longo</span><span class="settings-number-field"><input id="touchLongPressMs" name="touchLongPressMs" type="number" min="500" max="3000" step="100" inputmode="numeric"><span data-i18n="milliseconds">ms</span></span></label>
+                            <label><span data-i18n="touchSwipeThresholdLabel">Distância do gesto</span><span class="settings-number-field"><input id="touchSwipeThreshold" name="touchSwipeThreshold" type="number" min="48" max="180" step="1" inputmode="numeric"><span data-i18n="pixels">px</span></span></label>
+                        </div>
+                        <p class="settings-note" data-i18n="operationSettingsNote">Os gestos começam desligados. Marcadores só aparecem quando a mídia traz metadados reais; nenhum áudio é analisado pelo painel.</p>
+                    </section>
+                    <section class="settings-page" data-settings-panel="shortcuts" hidden>
+                        <div class="shortcut-heading">
+                            <div><p class="eyebrow">Atalhos de teclado</p><h3>Comandos do operador</h3><p>Os atalhos só funcionam fora de campos de texto e desta janela.</p></div>
+                            <button class="button shortcut-add" id="addShortcut" type="button">Adicionar atalho</button>
+                        </div>
+                        <div class="shortcut-list" id="shortcutList"></div>
+                    </section>
+                    <section class="settings-page" data-settings-panel="reset" hidden>
+                        <div class="settings-page-heading"><p class="eyebrow">Restaurar</p><h3>Voltar aos padrões</h3><p>Apaga todo o cache e restaura todas as configurações. A semana será recarregada automaticamente.</p></div>
+                        <div class="settings-reset-panel">
+                            <button class="button button-reset" id="resetShortcuts" type="button"><strong>Atalhos</strong><span>Restaura apenas as teclas.</span></button>
+                            <button class="button button-reset" id="resetLayout" type="button"><strong>Ordem e grade</strong><span>Restaura posição e largura das seções.</span></button>
+                            <button class="button button-reset-danger" id="resetAllSettings" type="button"><strong>Tudo</strong><span>Cache, aparência, grade e atalhos. A semana é recarregada.</span></button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <div class="settings-modal-footer">
+                <span class="settings-draft-status" id="settingsDraftStatus">Nenhuma alteração pendente</span>
+                <div class="modal-actions"><button class="button button-modal-cancel" id="cancelSettings" type="button">Cancelar</button><button class="button button-modal-save" id="finishSettings" type="submit">Aplicar</button></div>
+            </div>
+        </form>
+    </dialog>
+    <div class="loading-layer" id="loadingLayer" hidden role="status" aria-live="polite" aria-atomic="true">
+        <div class="loading-card">
+            <span class="loading-symbol" aria-hidden="true"><span></span></span>
+            <div><strong id="loadingTitle">Carregando...</strong><p id="loadingMessage">Aguarde enquanto os dados são preparados.</p><div class="loading-progress" aria-hidden="true"><span id="loadingProgressBar"></span></div></div>
+        </div>
+    </div>
+    <div class="video-fullscreen-modal" id="videoFullscreenModal" role="dialog" aria-modal="true" aria-labelledby="fullscreenTitle" hidden>
+        <div class="fullscreen-header">
+            <button class="fullscreen-back" id="fullscreenBack" type="button" aria-label="Minimizar mídia" title="Minimizar mídia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+            <div class="fullscreen-heading"><span>Mídia em exibição</span><strong class="fullscreen-title" id="fullscreenTitle">-</strong></div>
+            <span class="fullscreen-header-safe" aria-hidden="true"></span>
+        </div>
+        <div class="fullscreen-video-wrap">
+            <video id="panelVideo" class="panel-video" preload="auto" playsinline muted></video>
+            <img id="panelImage" class="panel-video" alt="Imagem em exibição" hidden>
+        </div>
+        <div class="fullscreen-controls-bar">
+            <button class="fs-ctrl mini-seek-control" id="fsRewind10" type="button" title="Retroceder 10 segundos" aria-label="Retroceder 10 segundos"><svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7H4v4M4 11a8 8 0 1 0 3-6"/></svg><small>10</small></button>
+            <button class="fs-ctrl mini-play-pause" id="fsPlayPause" type="button" data-playback-state="playing" title="Pausar" aria-label="Pausar"><svg class="media-icon media-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z"/></svg><svg class="media-icon media-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+            <button class="fs-ctrl mini-seek-control" id="fsForward15" type="button" title="Avançar 15 segundos" aria-label="Avançar 15 segundos"><svg class="media-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h4v4m0 0a8 8 0 1 1-3-6"/></svg><small>15</small></button>
+            <div class="fs-progress">
+                <div class="fs-progress-fill" id="fsProgressBar"></div>
+                <span class="progress-visual-thumb" aria-hidden="true"></span>
+                <input type="range" class="fs-progress-input" id="fsProgressInput" min="0" max="100" value="0" aria-label="Posição do vídeo">
+            </div>
+            <span class="fullscreen-time" id="fullscreenTime">0:00/0:00</span>
+                <input type="range" id="fsVolume" name="fsVolume" min="0" max="100" value="100" class="fs-volume" title="Volume do overlay" aria-label="Volume do overlay">
+        </div>
+    </div>
+
+    <aside class="media-download-toast" id="mediaDownloadToast" role="status" aria-live="polite" hidden>
+        <div class="media-download-line"><strong id="mediaDownloadTitle" data-i18n="mediaDownloadTitle">Baixando mídias</strong><span id="mediaDownloadPercent">0%</span></div>
+        <div class="media-download-bar" aria-hidden="true"><span id="mediaDownloadBar"></span></div>
+        <div class="media-download-meta" id="mediaDownloadMeta"></div>
+    </aside>
+<script src="/vendor/qrcode/qrcode.js"></script>
+    <script src="/vendor/plyr/plyr.min.js"></script>
+    <dialog id="mediaDialog" class="modal editor-modal">
+        <form id="mediaForm" class="program-form">
+            <header class="modal-heading"><div><p class="eyebrow">Mídia</p><h2 id="mediaDialogTitle">Editar mídia</h2></div><button type="button" class="icon-button" id="mediaDialogClose" aria-label="Fechar editor de mídia">×</button></header>
+            <div class="media-editor-fields modal-body">
+                <label id="mediaTitleField">Título<input id="mediaTitle" type="text" maxlength="180" required></label>
+                <label>Tipo<select id="mediaType"><option value="video">Vídeo</option><option value="image">Imagem</option><option value="playlist">Importar JW Playlist</option><option value="restore">Restaurar mídia oficial</option></select></label>
+                <div id="mediaCommonFields">
+                    <label>Link do arquivo<input id="mediaUrl" type="text" maxlength="1800" placeholder="https://... ou envie um arquivo abaixo"></label>
+                    <p class="control-help">Aceita links JW.org, vídeos MP4/WebM/Ogg e imagens JPG/PNG/WebP. Arquivos enviados do computador não precisam de link.</p>
+                    <label>Arquivo do computador<input id="videoFileInput" type="file" accept=".mp4,.m4v,.webm,.ogv,.ogg,.jpg,.jpeg,.png,.webp"></label>
+                    <progress id="mediaUploadProgress" value="0" max="100" hidden aria-label="Envio do arquivo de mídia"></progress>
+                    <p id="mediaUploadStatus" class="control-help" role="status"></p>
+                    <label>Miniatura opcional<input id="mediaPoster" type="text" maxlength="1800" placeholder="https://..."></label>
+                    <video id="mediaEditorPreview" controls muted playsinline preload="metadata" hidden></video>
+                    <img id="mediaEditorImagePreview" alt="Prévia da imagem" hidden>
+                </div>
+                <div id="mediaPlaylistFields" class="media-playlist-fields" hidden>
+                    <p class="control-help">Analise uma playlist salva no computador. Os arquivos internos serão copiados para o cache externo.</p>
+                    <label>Arquivo .jwlplaylist<input id="playlistFileInput" type="file" accept=".jwlplaylist"></label>
+                    <button class="button button-secondary" id="mediaImportFileBtn" type="button">Analisar arquivo</button>
+                    <label>Caminho do arquivo<input id="mediaImportPath" type="text" placeholder="C:\Users\...\playlist.jwlplaylist"></label>
+                    <button class="button button-secondary" id="mediaImportBtn" type="button">Analisar caminho</button>
+                </div>
+                <div id="mediaRestoreFields" class="media-playlist-fields" hidden>
+                    <p class="control-help">Mídias oficiais ausentes ficam disponíveis aqui para tentar o download novamente.</p>
+                    <div id="mediaRestoreList" class="media-restore-list"></div>
+                </div>
+            </div>
+            <footer class="modal-actions"><button type="button" class="button button-modal-cancel" id="mediaDialogCancel">Cancelar</button><button type="submit" class="button button-modal-save" id="mediaSave">Salvar mídia</button></footer>
+        </form>
+    </dialog>
+    <dialog id="weekendSongDialog" class="modal song-picker-dialog" aria-labelledby="weekendSongDialogTitle">
+        <form id="weekendSongForm" class="program-form">
+            <header class="modal-heading">
+                <div><p class="eyebrow">Fim de semana</p><h2 id="weekendSongDialogTitle">Cântico de abertura</h2></div>
+                <button type="button" class="icon-button modal-close" id="weekendSongClose" aria-label="Fechar seleção de cântico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+            </header>
+            <div class="song-picker-intro">
+                <p>Escolha um cântico de <strong>Cante de Coração para Jeová — Reuniões</strong> para abrir esta reunião. A escolha é salva somente para esta semana e idioma.</p>
+                <label class="song-search-label" for="weekendSongSearch"><span>Localizar cântico</span><input id="weekendSongSearch" name="weekendSongSearch" type="search" autocomplete="off" placeholder="Número ou título"></label>
+            </div>
+            <div class="song-picker-current" id="weekendSongCurrent" hidden></div>
+            <div class="song-picker-list" id="weekendSongList" role="radiogroup" aria-label="Lista oficial de cânticos" aria-busy="true"></div>
+            <footer class="modal-actions song-picker-actions">
+                <button type="button" class="button button-secondary" id="weekendSongClear">Usar programação</button>
+                <span class="song-picker-selection" id="weekendSongSelection" aria-live="polite">Nenhum cântico selecionado</span>
+                <button type="button" class="button button-modal-cancel" id="weekendSongCancel">Cancelar</button>
+                <button type="submit" class="button button-modal-save" id="weekendSongSave" disabled>Usar no início</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog id="mediaOverviewDialog" class="modal">
+        <form id="mediaOverviewForm" class="program-form">
+            <header class="modal-heading"><div><p class="eyebrow">Mídia</p><h2>Visão geral</h2></div><button type="button" class="icon-button" id="mediaOverviewClose" aria-label="Fechar visão geral">×</button></header>
+            <p class="control-help" id="mediaOverviewSummary" data-i18n="mediaOverviewIntro">Revise as mídias disponíveis ou ative a seleção para excluir arquivos externos.</p>
+            <div class="media-overview-view" id="mediaOverviewView" role="group" aria-label="Modo de visualização">
+                <span class="media-overview-view-label" data-i18n="mediaViewLabel">Exibição</span>
+                <button type="button" class="media-view-option is-active" id="mediaOverviewListView" data-media-view="list" aria-pressed="true" data-i18n="mediaViewList">Lista</button>
+                <button type="button" class="media-view-option" id="mediaOverviewGridView" data-media-view="grid" aria-pressed="false" data-i18n="mediaViewGrid">Grade</button>
+            </div>
+            <div id="mediaOverviewList" class="media-overview-list"></div>
+            <nav class="media-overview-pagination" id="mediaOverviewPagination" data-i18n-attr="aria-label:mediaOverviewNavigation" aria-label="Navegação da visão geral" hidden>
+                <button type="button" class="button button-secondary" id="mediaOverviewPrevious" data-i18n="previousPage">Anterior</button>
+                <span id="mediaOverviewPageLabel" aria-live="polite">Página 1 de 1</span>
+                <button type="button" class="button button-secondary" id="mediaOverviewNext" data-i18n="nextPage">Próxima</button>
+            </nav>
+            <footer class="modal-actions"><button type="button" class="button button-secondary" id="mediaOverviewRefresh" data-i18n="verifyFiles">Verificar arquivos</button><button type="button" class="button button-modal-save" id="mediaOverviewSelectDelete" data-i18n="activateDeletion">Ativar exclusão</button><button type="button" class="button button-modal-cancel" id="mediaOverviewDeleteCancel" hidden>Cancelar seleção</button><button type="button" class="button button-modal-cancel" id="mediaOverviewCancel" data-i18n="back">Voltar</button><button type="submit" class="button button-modal-danger" id="mediaOverviewDelete" hidden>Excluir selecionadas</button></footer>
+        </form>
+    </dialog>
+    <dialog id="mediaDeleteConfirm" class="modal confirm-modal">
+        <form id="mediaDeleteConfirmForm" class="program-form">
+            <header class="modal-heading"><div><p class="eyebrow">Mídia</p><h2>Confirmar exclusão</h2></div><button type="button" class="icon-button" id="mediaDeleteConfirmClose" aria-label="Fechar confirmação">×</button></header>
+            <p class="control-help" id="mediaDeleteConfirmSummary">Tem certeza que deseja excluir as mídias selecionadas?</p>
+            <div class="modal-actions"><button type="button" class="button button-modal-cancel" id="mediaDeleteConfirmCancel">Cancelar</button><button type="submit" class="button button-modal-danger">Excluir</button></div>
+        </form>
+    </dialog>
+    <dialog id="playlistReviewDialog" class="modal">
+        <form id="playlistReviewForm" class="program-form">
+            <header class="modal-heading"><div><p class="eyebrow">Playlist JW Library</p><h2>Revisar mídias</h2></div><button type="button" class="icon-button" id="playlistReviewClose" aria-label="Fechar revisão">×</button></header>
+            <p class="control-help" id="playlistReviewSummary">Selecione as mídias que devem entrar na biblioteca local.</p>
+            <div id="playlistReviewList" class="playlist-review-list"></div>
+            <footer class="modal-actions"><button type="button" class="button button-modal-cancel" id="playlistReviewCancel">Cancelar</button><button type="submit" class="button button-modal-save" id="playlistReviewSave">Adicionar selecionadas</button></footer>
+        </form>
+    </dialog>
+    <dialog id="commandPaletteDialog" class="modal command-palette-dialog" aria-labelledby="commandPaletteTitle">
+        <form id="commandPaletteForm" class="program-form">
+            <header class="modal-heading">
+                <div><p class="eyebrow" data-i18n="searchEyebrow">Busca</p><h2 id="commandPaletteTitle" data-i18n="searchTitle">Encontrar no painel</h2></div>
+                <button type="button" class="icon-button modal-close" id="commandPaletteClose" aria-label="Fechar busca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+            </header>
+            <div class="command-palette-input-wrap">
+                <label for="commandPaletteInput" data-i18n="searchLabel">Pesquisar partes, mídias e comandos</label>
+                <input id="commandPaletteInput" name="commandPaletteInput" type="search" autocomplete="off" spellcheck="false" placeholder="Digite para buscar" data-i18n-attr="placeholder:searchPlaceholder">
+            </div>
+            <div class="command-palette-results" id="commandPaletteResults" role="listbox" aria-label="Resultados da busca" aria-live="polite"></div>
+            <p class="command-palette-empty" id="commandPaletteEmpty" hidden data-i18n="searchEmpty">Digite uma palavra para começar.</p>
+            <footer class="modal-actions command-palette-footer"><span class="control-help" data-i18n="searchHint">Enter abre o resultado selecionado · Esc fecha</span><button type="button" class="button button-modal-cancel" id="commandPaletteCancel" data-i18n="back">Voltar</button></footer>
+        </form>
+    </dialog>
+    <dialog id="preflightDialog" class="modal preflight-dialog" aria-labelledby="preflightTitle">
+        <form id="preflightForm" class="program-form">
+            <header class="modal-heading">
+                <div><p class="eyebrow" data-i18n="preflightEyebrow">Antes de começar</p><h2 id="preflightTitle" data-i18n="preflightTitle">Checklist pré-reunião</h2></div>
+                <button type="button" class="icon-button modal-close" id="preflightClose" aria-label="Fechar checklist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+            </header>
+            <p class="control-help" id="preflightSummary" data-i18n="preflightSummary">Verifique os dados disponíveis antes de colocar a reunião no ar.</p>
+            <div class="preflight-list" id="preflightList" aria-live="polite" aria-busy="false"></div>
+            <footer class="modal-actions"><span class="control-help" id="preflightCheckedAt"></span><button type="button" class="button button-secondary" id="preflightRefresh" data-i18n="refresh">Atualizar</button><button type="button" class="button button-modal-cancel" id="preflightCancel" data-i18n="back">Voltar</button></footer>
+        </form>
+    </dialog>
+    <script src="/vendor/motion/motion-mini.min.js"></script>
+    <script src="/i18n.js"></script>
+    <script src="/cover-renderer.js"></script>
+    <script src="/motion.js"></script>
+    <script src="/ui-kit.js"></script>
+    <script src="/panel.js"></script>
+    <script src="/media-panel.js"></script>
+</body>
+</html>

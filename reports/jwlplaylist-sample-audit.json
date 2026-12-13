@@ -1,0 +1,43 @@
+{
+  "stage": "67-72",
+  "filesInspected": [
+    {
+      "name": "discurso_teste.jwlplaylist",
+      "schemaVersion": 16,
+      "items": 4,
+      "localMedia": 3,
+      "officialReferences": 1,
+      "tags": [
+        "discurso teste"
+      ],
+      "verifiedMediaHashes": "3/3"
+    },
+    {
+      "name": "363.jwlplaylist",
+      "schemaVersion": 16,
+      "items": 1,
+      "localMedia": 1,
+      "officialReferences": 0,
+      "tags": [
+        "363"
+      ],
+      "verifiedMediaHashes": "1/1"
+    }
+  ],
+  "implemented": [
+    "read-only ZIP/SQLite inspector",
+    "path and size guards",
+    "archive entry presence checks",
+    "SHA-256 verification for embedded assets",
+    "JSON diagnostic output",
+    "unit tests for extension, missing database and traversal"
+  ],
+  "notImplemented": [
+    "Rust runtime preview route",
+    "staging/expiry workflow",
+    "official JW media resolution",
+    "commit into custom media library",
+    "end-to-end panel/OBS integration"
+  ],
+  "activationAllowed": false
+}

@@ -1,0 +1,3 @@
+'use strict';
+const assert=require('node:assert/strict'),cp=require('node:child_process'),path=require('node:path');const root=path.resolve(__dirname,'..');
+const r=cp.spawnSync(process.execPath,[path.join(root,'scripts/weekly-real-parity-readiness.cjs')],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);const report=require('../reports/weekly-real-parity-readiness.json');assert.equal(report.realCaptureFiles.length,0);assert.equal(report.status,'waiting-for-real-captures');assert.equal(report.activationAllowed,false);console.log('PASS: synthetic parity fixtures are excluded from real PowerShell × Rust evidence.');

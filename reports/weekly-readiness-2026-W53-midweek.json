@@ -1,0 +1,29 @@
+{
+  "schema": "meetingpanel-weekly-data-readiness-v1",
+  "requested": {
+    "year": 2026,
+    "week": 53,
+    "type": "midweek",
+    "language": "pt-BR"
+  },
+  "status": "official-reference-in-local-corpus",
+  "known": {
+    "dateRange": "28 de dezembro de 2026–3 de janeiro de 2027",
+    "bibleReading": "EZEQUIEL 9-10",
+    "watchtowerStudy": null,
+    "sourceUrl": "https://wol.jw.org/pt-AO/wol/d/r1342/lp-tng/202026409",
+    "translatedFields": []
+  },
+  "specialEvents": [],
+  "eventImpact": [],
+  "weekendProgramStatus": null,
+  "unknownFields": [
+    "media inventory",
+    "part-by-part images and videos",
+    "poster availability",
+    "live parser completeness",
+    "PowerShell parity"
+  ],
+  "predictionPolicy": "No meeting content is inferred. A week is confirmed only when an official reference exists in the local corpus; annual plan alone may establish a reading, not the complete meeting program.",
+  "activationAllowed": false
+}

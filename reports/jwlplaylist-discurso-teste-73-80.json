@@ -1,0 +1,161 @@
+{
+  "ok": true,
+  "format": "jwlplaylist",
+  "manifest": {
+    "name": "discurso_teste.jwlplaylist",
+    "creationDate": "2026-09-05T23:53:22.1203213-03:00",
+    "version": 1,
+    "type": 1,
+    "userDataBackup": {
+      "lastModifiedDate": "2026-09-06T02:53:22+00:00",
+      "deviceName": "BOOK-HKKLSPV3D3",
+      "databaseName": "userData.db",
+      "hash": "1bcb2b743827db5545975fe6b39b9a5cd55262771d84de920982791da34b45d3",
+      "schemaVersion": 16
+    }
+  },
+  "schemaVersion": 16,
+  "schemaTables": [
+    "BlockRange",
+    "Bookmark",
+    "IndependentMedia",
+    "InputField",
+    "LastModified",
+    "Location",
+    "Note",
+    "PlaylistItem",
+    "PlaylistItemAccuracy",
+    "PlaylistItemIndependentMediaMap",
+    "PlaylistItemLocationMap",
+    "PlaylistItemMarker",
+    "PlaylistItemMarkerBibleVerseMap",
+    "PlaylistItemMarkerParagraphMap",
+    "Tag",
+    "TagMap",
+    "UserMark"
+  ],
+  "tagNames": [
+    "discurso teste"
+  ],
+  "items": [
+    {
+      "playlistItemId": 1,
+      "title": "1. As qualidades de Jeová",
+      "accuracy": 1,
+      "endAction": 0,
+      "thumbnail": {
+        "filename": "70b3a33f-bf11-4687-b898-2e16452bc85f",
+        "archivePath": "0d4813c4-fd55-4152-a77f-aed31ce6b30c",
+        "mimeType": "image/jpeg",
+        "sha256": "c935b43e7be6442336d7c80470c255078c985ecefa6e6024b4c4fa75e1f1bb9c",
+        "archiveEntryPresent": true,
+        "archiveHashMatches": true
+      },
+      "thumbnailAvailable": true,
+      "localMedia": [],
+      "officialReferences": [
+        {
+          "KeySymbol": "sjjm",
+          "Track": 1,
+          "IssueTagNumber": 0,
+          "MepsLanguage": 5,
+          "Type": 3,
+          "MajorMultimediaType": 2,
+          "BaseDurationTicks": 1408000000
+        }
+      ]
+    },
+    {
+      "playlistItemId": 2,
+      "title": "Apostila Vida e Ministério, julho-agosto de 2026",
+      "accuracy": 1,
+      "endAction": 0,
+      "thumbnail": {
+        "filename": "05d463e7-0041-4197-940b-d9510d1e4ee7",
+        "archivePath": "17c97a74-877a-4ec7-bc26-b2c60b1e31c9",
+        "mimeType": "image/jpeg",
+        "sha256": "e3428c4f172e445c2278e15763ac534f788aea55889e4b683d7ce4f0213d6705",
+        "archiveEntryPresent": true,
+        "archiveHashMatches": true
+      },
+      "thumbnailAvailable": true,
+      "localMedia": [
+        {
+          "filename": "3a50a3a4-2f18-4b50-ac31-24dda8d5e204.jpg",
+          "archivePath": "4ca99feb-803d-45aa-ab39-1928fad598c6.jpg",
+          "mimeType": "image/jpeg",
+          "durationTicks": 40000000,
+          "sha256": "bb1ba368a04bf095f5ab01b5489457fc1d2c5f686e7f9444cf4e3a051b53a50f",
+          "archiveEntryPresent": true,
+          "archiveHashMatches": true
+        }
+      ],
+      "officialReferences": []
+    },
+    {
+      "playlistItemId": 3,
+      "title": "<strong>João 9:1-7</strong>",
+      "accuracy": 1,
+      "endAction": 0,
+      "thumbnail": {
+        "filename": "cd4156ad-b26a-4b27-abac-13bd589cfbea",
+        "archivePath": "35630a25-0c83-4fb6-9ab8-e9b0cc7545df",
+        "mimeType": "image/jpeg",
+        "sha256": "d1650a53380b1f6defdd11dcd03808dfa8704c435727e69ede0cfca22cc8bba8",
+        "archiveEntryPresent": true,
+        "archiveHashMatches": true
+      },
+      "thumbnailAvailable": true,
+      "localMedia": [
+        {
+          "filename": "3cc9012a-b9d4-46ea-8846-56b3cb12a84f.jpg",
+          "archivePath": "9b709529-a07f-44fe-b1bb-c7582fec8341.jpg",
+          "mimeType": "image/jpeg",
+          "durationTicks": 40000000,
+          "sha256": "f76ec9894fcb5a37c7217bfd458dc5434acb851daf9bf09549af81edab46727a",
+          "archiveEntryPresent": true,
+          "archiveHashMatches": true
+        }
+      ],
+      "officialReferences": []
+    },
+    {
+      "playlistItemId": 4,
+      "title": "Captura de tela 2024-10-28 203610.png",
+      "accuracy": 1,
+      "endAction": 0,
+      "thumbnail": {
+        "filename": "eb7bd879-6fc0-4ebe-bbb0-80e39b1b5c48",
+        "archivePath": "bbdb07af-bde7-4096-9a78-89f7c67115d4",
+        "mimeType": "image/jpeg",
+        "sha256": "9087d947e06efcc163b5bd67ae7e303ab77547772fdf5832385bf704a2220354",
+        "archiveEntryPresent": true,
+        "archiveHashMatches": true
+      },
+      "thumbnailAvailable": true,
+      "localMedia": [
+        {
+          "filename": "42f8feb2-c4ec-4caa-bf6b-5100570be84b.png",
+          "archivePath": "9b107286-8ae2-4d1e-950c-6689aafc4c41.png",
+          "mimeType": "image/png",
+          "durationTicks": 40000000,
+          "sha256": "1cf386a88a75a10cfb248707dbe7335aa4589e8da4bb77bf2d8f6f67b5f6fcfd",
+          "archiveEntryPresent": true,
+          "archiveHashMatches": true
+        }
+      ],
+      "officialReferences": []
+    }
+  ],
+  "itemCount": 4,
+  "localMediaCount": 3,
+  "officialReferenceCount": 1,
+  "thumbnailCount": 4,
+  "posterCoverage": {
+    "itemsWithThumbnail": 4,
+    "items": 4
+  },
+  "readOnly": true,
+  "commitSupported": false,
+  "note": "Diagnóstico estrutural; thumbnails são identificadas separadamente dos arquivos principais. Não resolve URLs oficiais nem importa mídias para a biblioteca."
+}

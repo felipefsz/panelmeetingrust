@@ -1,0 +1,219 @@
+{
+  "schema": "meetingpanel-panel-integration-audit-v1",
+  "generatedAt": "2026-12-13T00:35:03.401Z",
+  "counts": {
+    "uiEndpoints": 24,
+    "rustRoutePresent": 23,
+    "rustRouteMissing": 1,
+    "websocketClients": 1
+  },
+  "websocket": {
+    "clients": [
+      "src/web/overlay.js"
+    ],
+    "expectedRustPath": "/api/ws",
+    "rustRoutePresent": true
+  },
+  "endpoints": [
+    {
+      "endpoint": "/api/action",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/catalog/refresh",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/catalog/status",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/health",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/import-playlist",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/import-playlist/commit",
+      "consumers": [
+        "src/web/media-panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/import-playlist/upload",
+      "consumers": [
+        "src/web/media-panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/languages",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/media",
+      "consumers": [
+        "src/web/media-panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/media/upload",
+      "consumers": [
+        "src/web/media-panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/meeting-type",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/notification",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/preflight",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/program",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/refresh",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/settings",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/song-catalog",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/sources/status",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/speaker",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/state",
+      "consumers": [
+        "src/web/panel.js",
+        "src/web/overlay.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/timer",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/video",
+      "consumers": [
+        "src/web/panel.js",
+        "src/web/overlay.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/video/state",
+      "consumers": [
+        "src/web/panel.js",
+        "src/web/overlay.js"
+      ],
+      "rustRoute": true,
+      "status": "route-present"
+    },
+    {
+      "endpoint": "/api/weekend-opening-song",
+      "consumers": [
+        "src/web/panel.js"
+      ],
+      "rustRoute": false,
+      "status": "route-missing"
+    }
+  ],
+  "limitations": [
+    "Auditoria estática: não executa painel, overlay, servidor nem OBS.",
+    "Detecção por strings não resolve URLs construídas dinamicamente.",
+    "Rota presente não garante contrato compatível nem resposta correta."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "meetingpanel-weekly-program-corpus-report-v1",
+  "generatedAt": "2026-12-13T00:34:52.567Z",
+  "historicalMidweek2022": 2,
+  "historicalMidweek2023": 6,
+  "weekendStudyWeeks2023": 4,
+  "bilingualComparisons": 2,
+  "specialEvents": 8,
+  "yearsCovered": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "meetingTypesCovered": [
+    "midweek",
+    "weekend"
+  ],
+  "languagesCompared": [
+    "pt-BR",
+    "en"
+  ],
+  "publicationIssues2022to2023": 12,
+  "liveFetchPerformed": false,
+  "activationAllowed": false,
+  "limitations": [
+    "As entradas de fim de semana validam a associação do estudo de A Sentinela à semana; não representam o programa completo do discurso público.",
+    "A comparação bilíngue tem amostra pequena e não prova equivalência de todos os campos ou idiomas.",
+    "O evento Memorial é um marco de calendário; não se infere automaticamente cancelamento ou alteração da reunião semanal.",
+    "As fontes são referências de páginas oficiais; o teste offline valida consistência dos dados armazenados, não faz scraping ao vivo."
+  ]
+}

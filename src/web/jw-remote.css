@@ -1,0 +1,35 @@
+/*
+ * Loaded only by the "Completo" profile. These are the public web fonts
+ * referenced by JW.ORG itself, with local system-font fallbacks in the main CSS.
+ */
+@font-face {
+    font-family: "JWNotoSans";
+    src: url("https://b.jw-cdn.org/fonts/noto-sans/2.015/hinted/NotoSans-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: optional;
+}
+
+@font-face {
+    font-family: "JWNotoSans";
+    src: url("https://b.jw-cdn.org/fonts/noto-sans/2.015/hinted/NotoSans-Bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: optional;
+}
+
+@font-face {
+    font-family: "JWNotoSerif";
+    src: url("https://b.jw-cdn.org/fonts/noto-serif/2.004-1eb4c4a/hinted/NotoSerif-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: optional;
+}
+
+@font-face {
+    font-family: "JWNotoSerif";
+    src: url("https://b.jw-cdn.org/fonts/noto-serif/2.004-1eb4c4a/hinted/NotoSerif-Bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: optional;
+}

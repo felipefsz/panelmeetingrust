@@ -1,0 +1,231 @@
+{
+  "schema": "meetingpanel-rust-migration-audit-v1",
+  "generatedAt": "2026-12-13T00:35:03.355Z",
+  "source": {
+    "legacy": "src/server/Routes.ps1",
+    "rust": "rust-server/src/main.rs"
+  },
+  "counts": {
+    "legacyRoutes": 34,
+    "exactRustRouteMatches": 25,
+    "missingExactRoutes": 9,
+    "rustRoutes": 34
+  },
+  "note": "Correspondência exata de método e caminho não prova equivalência funcional. Ausência de correspondência não avalia rotas dinâmicas nem serviços estáticos.",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": "implemented-route",
+      "rustMatch": "GET /"
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "status": "not-found-in-rust-router",
+      "rustMatch": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/action",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/action"
+    },
+    {
+      "method": "POST",
+      "path": "/api/catalog/refresh",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/catalog/refresh"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog/status",
+      "status": "implemented-route",
+      "rustMatch": "GET /api/catalog/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "status": "implemented-route",
+      "rustMatch": "GET /api/health"
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/health",
+      "status": "not-found-in-rust-router",
+      "rustMatch": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/import-playlist",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/import-playlist"
+    },
+    {
+      "method": "POST",
+      "path": "/api/import-playlist/commit",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/import-playlist/commit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/import-playlist/upload",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/import-playlist/upload"
+    },
+    {
+      "method": "GET",
+      "path": "/api/languages",
+      "status": "implemented-route",
+      "rustMatch": "GET /api/languages"
+    },
+    {
+      "method": "POST",
+      "path": "/api/media",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/media"
+    },
+    {
+      "method": "POST",
+      "path": "/api/media/upload",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/media/upload"
+    },
+    {
+      "method": "POST",
+      "path": "/api/meeting-type",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/meeting-type"
+    },
+    {
+      "method": "POST",
+      "path": "/api/notification",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/notification"
+    },
+    {
+      "method": "GET",
+      "path": "/api/preflight",
+      "status": "implemented-route",
+      "rustMatch": "GET /api/preflight"
+    },
+    {
+      "method": "POST",
+      "path": "/api/program",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/program"
+    },
+    {
+      "method": "POST",
+      "path": "/api/refresh",
+      "status": "declared-not-implemented",
+      "rustMatch": "POST /api/refresh"
+    },
+    {
+      "method": "POST",
+      "path": "/api/settings",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/settings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/shutdown",
+      "status": "not-found-in-rust-router",
+      "rustMatch": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/song-catalog",
+      "status": "implemented-route",
+      "rustMatch": "GET /api/song-catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/sources/status",
+      "status": "implemented-route",
+      "rustMatch": "GET /api/sources/status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/speaker",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/speaker"
+    },
+    {
+      "method": "GET",
+      "path": "/api/state",
+      "status": "implemented-route",
+      "rustMatch": "GET /api/state"
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/state",
+      "status": "not-found-in-rust-router",
+      "rustMatch": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/state",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/state"
+    },
+    {
+      "method": "POST",
+      "path": "/api/timer",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/timer"
+    },
+    {
+      "method": "POST",
+      "path": "/api/video",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/video"
+    },
+    {
+      "method": "GET",
+      "path": "/api/video/state",
+      "status": "implemented-route",
+      "rustMatch": "GET /api/video/state"
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/video/state",
+      "status": "not-found-in-rust-router",
+      "rustMatch": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/video/upload",
+      "status": "implemented-route",
+      "rustMatch": "POST /api/video/upload"
+    },
+    {
+      "method": "POST",
+      "path": "/api/weekend-opening-song",
+      "status": "not-found-in-rust-router",
+      "rustMatch": null
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.ico",
+      "status": "not-found-in-rust-router",
+      "rustMatch": null
+    },
+    {
+      "method": "HEAD",
+      "path": "/favicon.ico",
+      "status": "not-found-in-rust-router",
+      "rustMatch": null
+    }
+  ],
+  "rustOnlyRoutes": [
+    "GET /api/media/download",
+    "GET /api/media/library",
+    "GET /api/songs/catalog",
+    "GET /api/ws",
+    "POST /api/media/download",
+    "POST /api/media/library",
+    "POST /api/meeting/preview",
+    "POST /api/songs/catalog"
+  ]
+}

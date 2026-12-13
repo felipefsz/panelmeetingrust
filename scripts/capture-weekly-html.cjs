@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..');
+const [url,year,week,language='pt-BR']=process.argv.slice(2);
+if(!url||!year||!week){console.error('Uso: node scripts/capture-weekly-html.cjs <url-oficial> <ano-ISO> <semana-ISO> [pt-BR|pt-PT|en]');process.exit(2);}
+const parsed=new URL(url);if(!['wol.jw.org','www.jw.org','jw.org'].includes(parsed.hostname))throw Error('A captura só aceita wol.jw.org ou jw.org.');
+(async()=>{const response=await fetch(url,{headers:{'user-agent':'MeetingPanel HTML diagnostics/1.0','accept':'text/html'},signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error(`HTTP ${response.status}`);const html=await response.text();const dir=path.join(root,'tests/fixtures/wol-html-drift/captures',String(year));fs.mkdirSync(dir,{recursive:true});const base=`${year}-W${String(week).padStart(2,'0')}-${language}`;const htmlPath=path.join(dir,`${base}.html`),metaPath=path.join(dir,`${base}.capture.json`);fs.writeFileSync(htmlPath,html);const meta={schema:'meetingpanel-official-html-capture-v1',capturedAt:new Date().toISOString(),requestedUrl:url,finalUrl:response.url,status:response.status,language,isoYear:Number(year),isoWeek:Number(week),contentType:response.headers.get('content-type'),bytes:Buffer.byteLength(html),sha256:crypto.createHash('sha256').update(html).digest('hex'),isSynthetic:false};fs.writeFileSync(metaPath,JSON.stringify(meta,null,2)+'\n');console.log(JSON.stringify({htmlPath:path.relative(root,htmlPath),metaPath:path.relative(root,metaPath),...meta},null,2));})().catch(e=>{console.error(e.stack||e.message);process.exitCode=1;});

@@ -1,0 +1,230 @@
+{
+  "schema": "meetingpanel-platform-acceptance-v1",
+  "generatedAt": "2026-12-13T00:35:03.465Z",
+  "host": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.16.0"
+  },
+  "targets": [
+    {
+      "platform": "windows",
+      "hostEnvironment": "not-current",
+      "checks": [
+        {
+          "name": "Node.js >=20",
+          "status": "pass"
+        },
+        {
+          "name": "package.json",
+          "status": "pass"
+        },
+        {
+          "name": "Cargo.toml",
+          "status": "pass"
+        },
+        {
+          "name": "Servidor Rust",
+          "status": "pass"
+        },
+        {
+          "name": "Painel web",
+          "status": "pass"
+        },
+        {
+          "name": "Overlay OBS",
+          "status": "pass"
+        },
+        {
+          "name": "Configuração central",
+          "status": "pass"
+        },
+        {
+          "name": "cargo disponível no ambiente",
+          "status": "not-run"
+        },
+        {
+          "name": "rustc disponível no ambiente",
+          "status": "not-run"
+        },
+        {
+          "name": "PowerShell 7 disponível",
+          "status": "not-run"
+        },
+        {
+          "name": "Inicialização real do servidor e health check",
+          "status": "manual"
+        },
+        {
+          "name": "Painel + WebSocket + atualização de estado",
+          "status": "manual"
+        },
+        {
+          "name": "OBS Browser Source e mídia",
+          "status": "manual"
+        },
+        {
+          "name": "Upload/download e permissões de arquivos",
+          "status": "manual"
+        },
+        {
+          "name": "Reinício, persistência e recuperação",
+          "status": "manual"
+        },
+        {
+          "name": "Firewall, bind localhost e encerramento",
+          "status": "manual"
+        }
+      ],
+      "ready": false
+    },
+    {
+      "platform": "linux",
+      "hostEnvironment": "current",
+      "checks": [
+        {
+          "name": "Node.js >=20",
+          "status": "pass"
+        },
+        {
+          "name": "package.json",
+          "status": "pass"
+        },
+        {
+          "name": "Cargo.toml",
+          "status": "pass"
+        },
+        {
+          "name": "Servidor Rust",
+          "status": "pass"
+        },
+        {
+          "name": "Painel web",
+          "status": "pass"
+        },
+        {
+          "name": "Overlay OBS",
+          "status": "pass"
+        },
+        {
+          "name": "Configuração central",
+          "status": "pass"
+        },
+        {
+          "name": "cargo disponível no ambiente",
+          "status": "not-run"
+        },
+        {
+          "name": "rustc disponível no ambiente",
+          "status": "not-run"
+        },
+        {
+          "name": "PowerShell 7 disponível",
+          "status": "not-run"
+        },
+        {
+          "name": "Inicialização real do servidor e health check",
+          "status": "manual"
+        },
+        {
+          "name": "Painel + WebSocket + atualização de estado",
+          "status": "manual"
+        },
+        {
+          "name": "OBS Browser Source e mídia",
+          "status": "manual"
+        },
+        {
+          "name": "Upload/download e permissões de arquivos",
+          "status": "manual"
+        },
+        {
+          "name": "Reinício, persistência e recuperação",
+          "status": "manual"
+        },
+        {
+          "name": "Firewall, bind localhost e encerramento",
+          "status": "manual"
+        }
+      ],
+      "ready": false
+    },
+    {
+      "platform": "macos",
+      "hostEnvironment": "not-current",
+      "checks": [
+        {
+          "name": "Node.js >=20",
+          "status": "pass"
+        },
+        {
+          "name": "package.json",
+          "status": "pass"
+        },
+        {
+          "name": "Cargo.toml",
+          "status": "pass"
+        },
+        {
+          "name": "Servidor Rust",
+          "status": "pass"
+        },
+        {
+          "name": "Painel web",
+          "status": "pass"
+        },
+        {
+          "name": "Overlay OBS",
+          "status": "pass"
+        },
+        {
+          "name": "Configuração central",
+          "status": "pass"
+        },
+        {
+          "name": "cargo disponível no ambiente",
+          "status": "not-run"
+        },
+        {
+          "name": "rustc disponível no ambiente",
+          "status": "not-run"
+        },
+        {
+          "name": "PowerShell 7 disponível",
+          "status": "not-run"
+        },
+        {
+          "name": "Inicialização real do servidor e health check",
+          "status": "manual"
+        },
+        {
+          "name": "Painel + WebSocket + atualização de estado",
+          "status": "manual"
+        },
+        {
+          "name": "OBS Browser Source e mídia",
+          "status": "manual"
+        },
+        {
+          "name": "Upload/download e permissões de arquivos",
+          "status": "manual"
+        },
+        {
+          "name": "Reinício, persistência e recuperação",
+          "status": "manual"
+        },
+        {
+          "name": "Firewall, bind localhost e encerramento",
+          "status": "manual"
+        }
+      ],
+      "ready": false
+    }
+  ],
+  "policy": {
+    "releaseGate": "blocked-until-all-manual-checks-pass",
+    "powershellRemovalAllowed": false,
+    "lanExposureAllowed": false
+  },
+  "note": "Este relatório prepara e registra a bateria de aceitação. Não simula nem aprova execução em sistemas operacionais que não foram testados."
+}

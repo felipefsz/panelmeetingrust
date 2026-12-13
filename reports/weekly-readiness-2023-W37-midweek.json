@@ -1,0 +1,38 @@
+{
+  "schema": "meetingpanel-weekly-data-readiness-v1",
+  "requested": {
+    "year": 2023,
+    "week": 37,
+    "type": "midweek",
+    "language": "en"
+  },
+  "status": "official-reference-partial-language-coverage",
+  "known": {
+    "dateRange": "11-17 de setembro de 2023",
+    "bibleReading": "ESTHER 3-5",
+    "watchtowerStudy": null,
+    "sourceUrl": "https://www.jw.org/en/library/jw-meeting-workbook/september-october-2023-mwb/Life-and-Ministry-Meeting-Schedule-for-September-11-17-2023/",
+    "translatedFields": [
+      {
+        "field": "bibleReading",
+        "value": "ESTHER 3-5",
+        "sourceUrl": "https://www.jw.org/en/library/jw-meeting-workbook/september-october-2023-mwb/Life-and-Ministry-Meeting-Schedule-for-September-11-17-2023/",
+        "studyNumber": null
+      }
+    ]
+  },
+  "specialEvents": [],
+  "eventImpact": [],
+  "weekendProgramStatus": null,
+  "unknownFields": [
+    "all untranslated program fields",
+    "parts",
+    "media",
+    "posters",
+    "songs",
+    "speakers",
+    "PowerShell parity"
+  ],
+  "predictionPolicy": "No meeting content is inferred. A week is confirmed only when an official reference exists in the local corpus; annual plan alone may establish a reading, not the complete meeting program.",
+  "activationAllowed": false
+}

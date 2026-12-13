@@ -1,0 +1,12 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const corpus=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/weekly-history/official-weeks-pt.json'),'utf8'));
+function parseDate(s){const d=new Date(`${s}T12:00:00Z`);if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==s)throw Error(`Data inválida: ${s}`);return d;}
+function isoWeek(d){const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const day=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-day);const year=x.getUTCFullYear();const y0=new Date(Date.UTC(year,0,1));return {year,week:Math.ceil((((x-y0)/86400000)+1)/7)};}
+function impact(date){const day=parseDate(date).getUTCDay();return day===0||day===6?{scope:'weekend',cancelledSegments:['public-talk','watchtower-study'],reason:'A Celebração ocorre no fim de semana; não há discurso público nem estudo de A Sentinela.'}:{scope:'midweek',cancelledSegments:['midweek-meeting'],reason:'A Celebração ocorre em dia de semana; não há Reunião Vida e Ministério.'};}
+const events=corpus.specialEvents.filter(e=>e.event==='memorial').map(e=>{const d=parseDate(e.date),iso=isoWeek(d),weekday=d.getUTCDay();return {...e,label:e.displayName||'Celebração da morte de Jesus',weekday,weekdayName:['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'][weekday],isoYear:iso.year,isoWeek:iso.week,impact:impact(e.date),sourceVerified:Boolean(e.sourceUrl&&e.sourceEvidence)};});
+const out={schema:'meetingpanel-meeting-calendar-events-v1',generatedAt:new Date().toISOString(),events,policy:{noDatePrediction:true,noAutomaticMeetingActivation:true,weekdayRuleSource:'S-38, parágrafo 23 (versão consultada 8/26)',weekendRuleSource:'Nossa Vida e Ministério Cristão — Apostila do Mês, abril de 2019; confirmada no artigo de estudo de 2024'},activationAllowed:false};
+const dest=path.join(root,'reports/meeting-calendar-events.json');fs.writeFileSync(dest,JSON.stringify(out,null,2)+'\n');
+const arg=process.argv.slice(2);if(arg.length){const date=arg[0];const e=events.find(x=>x.date===date);console.log(JSON.stringify(e||{date,known:false,impact:null,message:'Data sem confirmação oficial no corpus; nenhuma regra será inferida.'},null,2));}else console.log(`Calendário: ${events.length} eventos oficiais catalogados; relatório ${path.relative(root,dest)}`);

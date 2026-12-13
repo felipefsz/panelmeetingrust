@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "defaultLanguage": "pt",
+  "profiles": {
+    "pt": {
+      "displayName": "Português (Brasil)",
+      "interfaceLocale": "pt-BR",
+      "jwPath": "pt",
+      "wolPath": "pt/wol",
+      "wolLibrary": "r5/lp-t",
+      "publicationPathPrefix": "pt/wol/library/r5/lp-t",
+      "wolCatalog": {
+        "indexPath": "pt/wol/library/r5/lp-t/todas-as-publicações/índice",
+        "currentAbbreviationsDocumentId": "1200270068",
+        "currentGuideDocumentId": "1200270070",
+        "historicalAbbreviationsDocumentId": "1200106368",
+        "historicalGuideDocumentId": "1200106367",
+        "historicalFallbackAbbreviationsDocumentIds": [],
+        "historicalFallbackGuideDocumentIds": []
+      },
+      "writtenLanguage": "T",
+      "mediaLanguageAliases": ["T"],
+      "legacyMediaLanguageAliases": ["PT", "pt"],
+      "meetingWorkbookPaths": ["biblioteca/jw-apostila-do-mes/"],
+      "legacyMeetingWorkbookPaths": ["biblioteca/apostilas/apostila-vida-e-ministerio/"],
+      "monthNames": {
+        "janeiro": 1, "fevereiro": 2, "março": 3, "marco": 3,
+        "abril": 4, "maio": 5, "junho": 6, "julho": 7,
+        "agosto": 8, "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12
+      },
+      "periodPairs": {
+        "1": "Janeiro–fevereiro", "3": "Março–abril", "5": "Maio–junho",
+        "7": "Julho–agosto", "9": "Setembro–outubro", "11": "Novembro–dezembro"
+      },
+      "labels": {
+        "workbookTitle": "APOSTILA DA REUNIÃO VIDA E MINISTÉRIO",
+        "coverLabelMidweek": "Reunião do meio de semana",
+        "coverLabelWeekend": "Reunião de fim de semana",
+        "publicTalk": "DISCURSO PÚBLICO",
+        "watchtowerStudy": "ESTUDO DE A SENTINELA",
+        "watchtowerName": "A Sentinela",
+        "song": "Cântico",
+        "objective": "OBJETIVO"
+      },
+      "semantic": {
+        "sections": {
+          "treasures": ["TESOUROS DA PALAVRA DE DEUS"],
+          "ministry": ["FAÇA SEU MELHOR NO MINISTÉRIO"],
+          "life": ["NOSSA VIDA CRISTÃ"]
+        },
+        "studyPartPatterns": ["Estudo\\s+b[ií]blico"],
+        "watchtowerStudyPatterns": ["Estudo\\s+de\\s+A\\s+Sentinela"],
+        "songPatterns": ["C(?:Â|A)?NTICO"],
+        "openingCommentsPatterns": ["Coment[áa]rios\\s+iniciais"],
+        "closingCommentsPatterns": ["Coment[áa]rios\\s+finais"],
+        "nonProgramPatterns": ["C(?:Â|A)?NTICO", "Comentários iniciais", "Comentários finais", "oração", "e oração"]
+      }
+    },
+    "en": {
+      "displayName": "English",
+      "interfaceLocale": "en-US",
+      "jwPath": "en",
+      "wolPath": "en/wol",
+      "wolLibrary": "r1/lp-e",
+      "publicationPathPrefix": "en/library",
+      "wolCatalog": {
+        "indexPath": "en/wol/library/r1/lp-e/all-publications/index",
+        "currentAbbreviationsDocumentId": "1200270068",
+        "currentGuideDocumentId": "1200270070",
+        "historicalAbbreviationsDocumentId": "1200106368",
+        "historicalGuideDocumentId": "1200106367",
+        "historicalFallbackAbbreviationsDocumentIds": ["1200270068"],
+        "historicalFallbackGuideDocumentIds": ["1200270070"]
+      },
+      "writtenLanguage": "E",
+      "mediaLanguageAliases": ["E"],
+      "legacyMediaLanguageAliases": ["EN", "en"],
+      "meetingWorkbookPaths": ["library/jw-meeting-workbook/"],
+      "legacyMeetingWorkbookPaths": ["library/life-and-ministry-meeting-workbook/"],
+      "monthNames": {
+        "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+        "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12
+      },
+      "periodPairs": {
+        "1": "January–February", "3": "March–April", "5": "May–June",
+        "7": "July–August", "9": "September–October", "11": "November–December"
+      },
+      "labels": {
+        "workbookTitle": "LIFE AND MINISTRY MEETING WORKBOOK",
+        "coverLabelMidweek": "Midweek Meeting",
+        "coverLabelWeekend": "Weekend Meeting",
+        "publicTalk": "PUBLIC TALK",
+        "watchtowerStudy": "WATCHTOWER STUDY",
+        "watchtowerName": "The Watchtower",
+        "song": "Song",
+        "objective": "OBJECTIVE"
+      },
+      "semantic": {
+        "sections": {
+          "treasures": ["TREASURES FROM GOD['’]S WORD"],
+          "ministry": ["APPLY YOURSELF TO THE FIELD MINISTRY"],
+          "life": ["LIVING AS CHRISTIANS"]
+        },
+        "studyPartPatterns": ["Congregation\\s+Bible\\s+Study"],
+        "watchtowerStudyPatterns": ["Watchtower\\s+Study"],
+        "songPatterns": ["SONG"],
+        "openingCommentsPatterns": ["Opening\\s+Comments"],
+        "closingCommentsPatterns": ["Concluding\\s+Comments"],
+        "nonProgramPatterns": ["SONG", "Opening Comments", "Concluding Comments", "Prayer", "and Prayer"]
+      }
+    }
+  }
+}

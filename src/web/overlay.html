@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" data-i18n-attr="content:overlayDescription" content="Saída visual da reunião para o OBS">
+    <meta name="application-name" content="Saída OBS Reunião">
+    <title data-i18n="overlayTitle">Saída OBS - Reunião</title>
+    <link rel="stylesheet" href="/overlay.css">
+    <link rel="stylesheet" href="/cover.css">
+    <link rel="stylesheet" href="/vendor/plyr/plyr.css">
+</head>
+<body data-surface="overlay" data-performance="low" data-overlay-scale="normal">
+    <main class="overlay is-hidden" id="overlay" aria-live="polite">
+        <section class="cover-scene scene" id="coverScene" aria-label="Capa da semana">
+            <div class="cover-output-frame" data-cover-frame>
+                <div class="cover-layout">
+                <div class="cover-copy">
+                    <p class="cover-label" data-cover-label>Reunião do meio de semana</p>
+                    <h1 id="coverDate" data-cover-date>-</h1>
+                    <div class="cover-reading">
+                        <p data-cover-reading-label>Leitura bíblica</p>
+                        <strong id="coverScripture" data-cover-scripture>-</strong>
+                    </div>
+                    <div class="cover-rule" aria-hidden="true"></div>
+                    <p class="cover-publication" id="coverPublication" data-cover-publication>Apostila da Reunião</p>
+                </div>
+                <figure class="cover-art-wrap">
+                    <img id="coverImage" data-cover-image alt="Capa da apostila da reunião">
+                </figure>
+                </div>
+            </div>
+        </section>
+
+        <section class="part-scene scene" id="partScene" aria-label="Anúncio de parte">
+            <div class="part-layout" id="partLayout" data-section="neutral" data-has-image="false">
+                <header class="section-heading">
+                    <span class="section-icon" id="sectionIcon" data-section="neutral" aria-hidden="true">
+                        <span class="official-icon-glyph"></span>
+                        <span class="icon-fallback" id="iconFallback"></span>
+                    </span>
+                    <p id="partSection">-</p>
+                    <span class="section-heading-rule" aria-hidden="true"></span>
+                </header>
+                <div class="part-copy" id="partCopy">
+                    <h2 id="partTitle">-</h2>
+                    <div class="study-copy" id="studyCopy" hidden>
+                        <p class="study-book" id="studyBook"></p>
+                        <p class="study-context" id="studyContext"></p>
+                        <h2 class="study-title" id="studyTitle"></h2>
+                    </div>
+                    <div class="part-info">
+                        <p class="part-duration" id="partDuration"></p>
+                        <p class="part-detail" id="partDetail"></p>
+                    </div>
+                </div>
+                <figure class="part-image-wrap" id="partImageWrap">
+                    <img id="partImage" alt="Ilustração oficial relacionada à parte">
+                    <div class="part-inline-qr" id="partInlineQr" hidden><div id="partInlineQrCode" aria-label="Código QR da parte"></div><p id="partInlineQrCaption">Leia no site</p></div>
+                </figure>
+            </div>
+        </section>
+
+        <section class="timer-scene scene" id="timerScene" aria-label="Relógio da reunião">
+            <div class="timer-layout">
+                <p class="timer-scene-label" id="timerSceneLabel">TEMPORIZADOR</p>
+                <div class="timer-scene-rule" aria-hidden="true"></div>
+                <output class="timer-scene-display" id="timerSceneDisplay">5:00</output>
+                <p class="timer-scene-caption" id="timerSceneCaption">Reunião do meio de semana</p>
+            </div>
+        </section>
+
+        <section class="qr-scene scene" id="qrScene" aria-label="Código QR para leitura">
+            <div class="qr-layout">
+                <div class="qr-copy"><p class="qr-label" id="qrLabel">Material para leitura</p><h2 id="qrTitle">-</h2><div class="qr-rule" id="qrRule"></div><p id="qrSubtitle">Aponte a câmera para abrir no JW.ORG</p></div>
+                <figure class="qr-card"><div class="qr-accent"></div><div id="qrCode" aria-label="Código QR"></div><figcaption id="qrCaption">Leia no site</figcaption></figure>
+            </div>
+        </section>
+
+        <section class="speaker-scene scene" id="speakerScene" aria-label="Anúncio de pessoas">
+            <div class="speaker-stack" id="speakerStack">
+                <div class="speaker-lane" data-position="left"><article class="speaker-card" data-index="0"><div class="speaker-accent" aria-hidden="true"></div><div class="speaker-copy"><h2 class="speaker-name"></h2><div class="speaker-rule" aria-hidden="true"></div><p class="speaker-description"></p></div></article></div>
+                <div class="speaker-lane" data-position="center"><article class="speaker-card" data-index="1"><div class="speaker-accent" aria-hidden="true"></div><div class="speaker-copy"><h2 class="speaker-name"></h2><div class="speaker-rule" aria-hidden="true"></div><p class="speaker-description"></p></div></article></div>
+                <div class="speaker-lane" data-position="right"><article class="speaker-card" data-index="2"><div class="speaker-accent" aria-hidden="true"></div><div class="speaker-copy"><h2 class="speaker-name"></h2><div class="speaker-rule" aria-hidden="true"></div><p class="speaker-description"></p></div></article><article class="speaker-card" data-index="3"><div class="speaker-accent" aria-hidden="true"></div><div class="speaker-copy"><h2 class="speaker-name"></h2><div class="speaker-rule" aria-hidden="true"></div><p class="speaker-description"></p></div></article></div>
+            </div>
+        </section>
+
+        <section class="video-scene scene" id="videoScene" aria-label="Vídeo em reprodução" hidden>
+            <div id="plyrOverlay"></div>
+        </section>
+        <section class="image-scene scene" id="imageScene" aria-label="Imagem em exibição" hidden>
+            <img id="mediaImage" alt="Imagem em exibição">
+            <div class="media-title-lower-third" id="mediaTitleLowerThird" data-section="neutral" hidden aria-hidden="true">
+                <div class="media-title-accent" aria-hidden="true"></div>
+                <div class="media-title-copy">
+                    <p class="media-title-label" id="mediaTitleSection"></p>
+                    <div class="media-title-rule" aria-hidden="true"></div>
+                    <h2 id="mediaImageTitle"></h2>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="/vendor/qrcode/qrcode.js"></script>
+    <script src="/vendor/plyr/plyr.min.js"></script>
+    <script src="/vendor/motion/motion-mini.min.js"></script>
+    <script src="/i18n.js"></script>
+    <script src="/cover-renderer.js"></script>
+    <script src="/motion.js"></script>
+    <script src="/overlay.js"></script>
+</body>
+</html>

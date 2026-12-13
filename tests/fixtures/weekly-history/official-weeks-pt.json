@@ -1,0 +1,621 @@
+{
+  "schema": "meetingpanel-weekly-history-v2",
+  "language": "pt",
+  "evidencePolicy": "Cada registro contém uma referência pública oficial e a leitura bíblica publicada. O corpus testa calendário, identidade da semana e continuidade da leitura; não é uma cópia integral dos programas.",
+  "annualReadingPlan": {
+    "year": 2026,
+    "sourceUrl": "https://wol.jw.org/pt-PT/wol/d/r296/lp-tpo/1102026214",
+    "futureWeeks": [
+      {
+        "isoYear": 2026,
+        "isoWeek": 51,
+        "monday": "2026-12-14",
+        "sunday": "2026-12-20",
+        "dateRange": "14-20 de dezembro",
+        "bibleReading": "EZEQUIEL 5-6",
+        "sourceUrl": "https://wol.jw.org/pt/wol/dt/r5/lp-t/2026/12/14",
+        "status": "published-and-cross-checked"
+      },
+      {
+        "isoYear": 2026,
+        "isoWeek": 52,
+        "monday": "2026-12-21",
+        "sunday": "2026-12-27",
+        "dateRange": "21-27 de dezembro",
+        "bibleReading": "EZEQUIEL 7-8",
+        "sourceUrl": "https://wol.jw.org/pt/wol/dt/r5/lp-t/2026/12/21",
+        "status": "published-and-cross-checked"
+      },
+      {
+        "isoYear": 2026,
+        "isoWeek": 53,
+        "monday": "2026-12-28",
+        "sunday": "2027-01-03",
+        "dateRange": "28 de dezembro de 2026–3 de janeiro de 2027",
+        "bibleReading": "EZEQUIEL 9-10",
+        "sourceUrl": "https://wol.jw.org/pt/wol/dt/r5/lp-t/2026/12/28",
+        "status": "published-and-cross-checked"
+      }
+    ]
+  },
+  "weeks": [
+    {
+      "isoYear": 2022,
+      "isoWeek": 1,
+      "monday": "2022-01-03",
+      "sunday": "2022-01-09",
+      "dateRange": "3-9 de janeiro de 2022",
+      "bibleReading": "JUÍZES 15-16",
+      "meetingType": "midweek",
+      "language": "pt-BR",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022001",
+      "sourceEvidence": "A página oficial da apostila identifica a semana de 3-9 de janeiro e a leitura Juízes 15-16."
+    },
+    {
+      "isoYear": 2022,
+      "isoWeek": 13,
+      "monday": "2022-03-28",
+      "sunday": "2022-04-03",
+      "dateRange": "28 de março–3 de abril de 2022",
+      "bibleReading": "1 SAMUEL 18-19",
+      "meetingType": "midweek",
+      "language": "pt-BR",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022088",
+      "sourceEvidence": "A página oficial da apostila identifica a semana de 28 de março–3 de abril e a leitura 1 Samuel 18-19."
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 37,
+      "monday": "2023-09-11",
+      "sunday": "2023-09-17",
+      "dateRange": "11-17 de setembro de 2023",
+      "bibleReading": "ESTER 3-5",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/setembro-outubro-2023-mwb/Programa%C3%A7%C3%A3o-da-Reuni%C3%A3o-Vida-e-Minist%C3%A9rio-para-11-17-de-setembro-de-2023/",
+      "meetingType": "midweek",
+      "language": "pt-BR"
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 38,
+      "monday": "2023-09-18",
+      "sunday": "2023-09-24",
+      "dateRange": "18-24 de setembro de 2023",
+      "bibleReading": "ESTER 6-8",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/setembro-outubro-2023-mwb/",
+      "meetingType": "midweek",
+      "language": "pt-BR"
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 43,
+      "monday": "2023-10-23",
+      "sunday": "2023-10-29",
+      "dateRange": "23-29 de outubro de 2023",
+      "bibleReading": "JÓ 8-10",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/setembro-outubro-2023-mwb/Programa%C3%A7%C3%A3o-da-Reuni%C3%A3o-Vida-e-Minist%C3%A9rio-para-23-29-de-outubro-de-2023/",
+      "meetingType": "midweek",
+      "language": "pt-BR"
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 45,
+      "monday": "2023-11-06",
+      "sunday": "2023-11-12",
+      "dateRange": "6-12 de novembro de 2023",
+      "bibleReading": "JÓ 13-14",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/novembro-dezembro-2023-mwb/Programa%C3%A7%C3%A3o-da-Reuni%C3%A3o-Vida-e-Minist%C3%A9rio-para-6-12-de-novembro-de-2023/",
+      "meetingType": "midweek",
+      "language": "pt-BR"
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 49,
+      "monday": "2023-12-04",
+      "sunday": "2023-12-10",
+      "dateRange": "4-10 de dezembro de 2023",
+      "bibleReading": "JÓ 22-24",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/novembro-dezembro-2023-mwb/Programa%C3%A7%C3%A3o-da-Reuni%C3%A3o-Vida-e-Minist%C3%A9rio-para-4-10-de-dezembro-de-2023/",
+      "meetingType": "midweek",
+      "language": "pt-BR"
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 50,
+      "monday": "2023-12-11",
+      "sunday": "2023-12-17",
+      "dateRange": "11-17 de dezembro de 2023",
+      "bibleReading": "JÓ 25-27",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/novembro-dezembro-2023-mwb/Programa%C3%A7%C3%A3o-da-Reuni%C3%A3o-Vida-e-Minist%C3%A9rio-para-11-17-de-dezembro-de-2023/",
+      "meetingType": "midweek",
+      "language": "pt-BR"
+    },
+    {
+      "isoYear": 2024,
+      "isoWeek": 33,
+      "monday": "2024-08-12",
+      "sunday": "2024-08-18",
+      "dateRange": "12-18 de agosto",
+      "bibleReading": "SALMOS 73-74",
+      "sourceUrl": "https://wol.jw.org/pt-AO/wol/d/r1342/lp-tng/202024247",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2025,
+      "isoWeek": 27,
+      "monday": "2025-06-30",
+      "sunday": "2025-07-06",
+      "dateRange": "30 de junho–6 de julho",
+      "bibleReading": "PROVÉRBIOS 20",
+      "sourceUrl": "https://wol.jw.org/pt-AO/wol/d/r1342/lp-tng/202025169",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2025,
+      "isoWeek": 31,
+      "monday": "2025-07-28",
+      "sunday": "2025-08-03",
+      "dateRange": "28 de julho–3 de agosto",
+      "bibleReading": "PROVÉRBIOS 24",
+      "sourceUrl": "https://wol.jw.org/pt/wol/dt/r5/lp-t/2025/7/28",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2025,
+      "isoWeek": 40,
+      "monday": "2025-09-29",
+      "sunday": "2025-10-05",
+      "dateRange": "29 de setembro–5 de outubro",
+      "bibleReading": "ECLESIASTES 3-4",
+      "sourceUrl": "https://wol.jw.org/pt-AO/wol/d/r1342/lp-tng/202025325",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2025,
+      "isoWeek": 49,
+      "monday": "2025-12-01",
+      "sunday": "2025-12-07",
+      "dateRange": "1-7 de dezembro",
+      "bibleReading": "ISAÍAS 3-5",
+      "sourceUrl": "https://wol.jw.org/pt-AO/wol/d/r1342/lp-tng/202025405",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2026,
+      "isoWeek": 1,
+      "monday": "2025-12-29",
+      "sunday": "2026-01-04",
+      "dateRange": "29 de dezembro de 2025–4 de janeiro de 2026",
+      "bibleReading": "ISAÍAS 14-16",
+      "sourceUrl": "https://wol.jw.org/pt-AO/wol/d/r1342/lp-tng/202025409",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2026,
+      "isoWeek": 15,
+      "monday": "2026-04-06",
+      "sunday": "2026-04-12",
+      "dateRange": "6-12 de abril",
+      "bibleReading": "ISAÍAS 50-51",
+      "sourceUrl": "https://wol.jw.org/pt-AO/wol/d/r1342/lp-tng/202026086",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2026,
+      "isoWeek": 31,
+      "monday": "2026-07-27",
+      "sunday": "2026-08-02",
+      "dateRange": "27 de julho–2 de agosto",
+      "bibleReading": "JEREMIAS 20-21",
+      "sourceUrl": "https://wol.jw.org/pt-AO/wol/d/r1342/lp-tng/2026/7/30",
+      "meetingType": "midweek",
+      "sourceNote": "Página oficial consultada para a semana 27 de julho–2 de agosto de 2026."
+    },
+    {
+      "isoYear": 2026,
+      "isoWeek": 49,
+      "monday": "2026-11-30",
+      "sunday": "2026-12-06",
+      "dateRange": "30 de novembro–6 de dezembro",
+      "bibleReading": "EZEQUIEL 1-2",
+      "sourceUrl": "https://wol.jw.org/pt/wol/dt/r5/lp-t/2026/11/30",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2026,
+      "isoWeek": 50,
+      "monday": "2026-12-07",
+      "sunday": "2026-12-13",
+      "dateRange": "7-13 de dezembro",
+      "bibleReading": "EZEQUIEL 3-4",
+      "sourceUrl": "https://wol.jw.org/pt/wol/dt/r5/lp-t/2026/12/7",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2026,
+      "isoWeek": 51,
+      "monday": "2026-12-14",
+      "sunday": "2026-12-20",
+      "dateRange": "14-20 de dezembro",
+      "bibleReading": "EZEQUIEL 5-6",
+      "sourceUrl": "https://wol.jw.org/pt/wol/dt/r5/lp-t/2026/12/14",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2026,
+      "isoWeek": 52,
+      "monday": "2026-12-21",
+      "sunday": "2026-12-27",
+      "dateRange": "21-27 de dezembro",
+      "bibleReading": "EZEQUIEL 7-8",
+      "sourceUrl": "https://wol.jw.org/pt/wol/dt/r5/lp-t/2026/12/21",
+      "meetingType": "midweek"
+    },
+    {
+      "isoYear": 2026,
+      "isoWeek": 53,
+      "monday": "2026-12-28",
+      "sunday": "2027-01-03",
+      "dateRange": "28 de dezembro de 2026–3 de janeiro de 2027",
+      "bibleReading": "EZEQUIEL 9-10",
+      "sourceUrl": "https://wol.jw.org/pt-AO/wol/d/r1342/lp-tng/202026409",
+      "meetingType": "midweek",
+      "sourceNote": "Programa oficial publicado para 28 de dezembro de 2026–3 de janeiro de 2027."
+    }
+  ],
+  "weekendStudies": [
+    {
+      "isoYear": 2023,
+      "isoWeek": 37,
+      "monday": "2023-09-11",
+      "sunday": "2023-09-17",
+      "dateRange": "11-17 de setembro de 2023",
+      "meetingType": "weekend",
+      "studyNumber": 29,
+      "studyTitle": "Você está pronto para a grande tribulação?",
+      "language": "pt-BR",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/",
+      "sourceKind": "watchtower-issue-index",
+      "sourceEvidence": "A página oficial identifica o Estudo 29 como estudado na semana de 11-17 de setembro de 2023."
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 38,
+      "monday": "2023-09-18",
+      "sunday": "2023-09-24",
+      "dateRange": "18-24 de setembro de 2023",
+      "meetingType": "weekend",
+      "studyNumber": 30,
+      "studyTitle": "Continue crescendo em amor",
+      "language": "pt-BR",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/",
+      "sourceKind": "watchtower-issue-index",
+      "sourceEvidence": "A página oficial identifica o Estudo 30 como estudado na semana de 18-24 de setembro de 2023."
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 39,
+      "monday": "2023-09-25",
+      "sunday": "2023-10-01",
+      "dateRange": "25 de setembro–1.º de outubro de 2023",
+      "meetingType": "weekend",
+      "studyNumber": 31,
+      "studyTitle": "“Sejam firmes, inabaláveis”",
+      "language": "pt-BR",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/",
+      "sourceKind": "watchtower-issue-index",
+      "sourceEvidence": "A página oficial identifica o Estudo 31 para 25 de setembro–1.º de outubro de 2023."
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 40,
+      "monday": "2023-10-02",
+      "sunday": "2023-10-08",
+      "dateRange": "2-8 de outubro de 2023",
+      "meetingType": "weekend",
+      "studyNumber": 32,
+      "studyTitle": "Imite a Jeová e seja razoável",
+      "language": "pt-BR",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/",
+      "sourceKind": "watchtower-issue-index",
+      "sourceEvidence": "A página oficial identifica o Estudo 32 como estudado na semana de 2-8 de outubro de 2023."
+    }
+  ],
+  "languageComparisons": [
+    {
+      "isoYear": 2023,
+      "isoWeek": 37,
+      "meetingType": "midweek",
+      "field": "bibleReading",
+      "pt": "ESTER 3-5",
+      "en": "ESTHER 3-5",
+      "ptSourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/setembro-outubro-2023-mwb/Programa%C3%A7%C3%A3o-da-Reuni%C3%A3o-Vida-e-Minist%C3%A9rio-para-11-17-de-setembro-de-2023/",
+      "enSourceUrl": "https://www.jw.org/en/library/jw-meeting-workbook/september-october-2023-mwb/Life-and-Ministry-Meeting-Schedule-for-September-11-17-2023/",
+      "expectedRelation": "same-scripture-reference-different-language"
+    },
+    {
+      "isoYear": 2023,
+      "isoWeek": 37,
+      "meetingType": "weekend",
+      "field": "studyTitle",
+      "pt": "Você está pronto para a grande tribulação?",
+      "en": "Are You Ready for the Great Tribulation?",
+      "ptSourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/",
+      "enSourceUrl": "https://www.jw.org/en/library/magazines/watchtower-study-july-2023/",
+      "expectedRelation": "same-study-number-different-language",
+      "studyNumber": 29
+    }
+  ],
+  "specialEvents": [
+    {
+      "event": "memorial",
+      "date": "2022-04-15",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022094",
+      "sourceEvidence": "A programação oficial de leitura para a Celebração de 2022 indica sexta-feira, 15 de abril, após o pôr do sol.",
+      "meetingImpactRule": "weekday-no-midweek-meeting",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death"
+    },
+    {
+      "event": "memorial",
+      "date": "2023-04-04",
+      "dateRangeStart": "2023-03-11",
+      "dateRangeEnd": "2023-04-04",
+      "campaign": "Campanha para a distribuição dos convites do Memorial",
+      "sourceUrl": "https://wol.jw.org/pt-PT/wol/d/r296/lp-tpo/2023245",
+      "campaignSourceUrl": "https://www.jw.org/pt-pt/biblioteca/reuniao-jw-manual-atividades/marco-abril-2023-mwb/Sugest%C3%B5es-de-apresenta%C3%A7%C3%B5es-para-o-minist%C3%A9rio-mar%C3%A7o-e-abril-de-2023/",
+      "sourceEvidence": "A fonte oficial informa que a Comemoração ocorreu na terça-feira, 4 de abril de 2023; a campanha de convites ocorreu de 11 de março a 4 de abril.",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death"
+    },
+    {
+      "event": "memorial",
+      "date": "2024-03-24",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/marco-abril-2024-mwb/Programacao-da-Reuniao-Vida-e-Ministerio-para-4-10-de-marco-de-2024/",
+      "sourceEvidence": "A apostila oficial da semana de 4-10 de março informa a Celebração no domingo, 24 de março de 2024.",
+      "meetingImpactRule": "weekend-no-public-talk-or-watchtower-study",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death"
+    },
+    {
+      "event": "memorial",
+      "date": "2025-04-12",
+      "sourceUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-janeiro-2025/O-que-o-resgate-nos-ensina/",
+      "sourceEvidence": "A Sentinela de estudo de janeiro de 2025 informa a Celebração no sábado, 12 de abril de 2025.",
+      "meetingImpactRule": "weekend-no-public-talk-or-watchtower-study",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death"
+    },
+    {
+      "event": "memorial",
+      "date": "2026-04-02",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/1102026202",
+      "sourceEvidence": "A edição de março de Examine as Escrituras Diariamente informa a Celebração na quinta-feira, 2 de abril de 2026.",
+      "meetingImpactRule": "weekday-no-midweek-meeting",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death"
+    },
+    {
+      "event": "memorial",
+      "date": "2027-03-22",
+      "sourceUrl": "https://www.jw.org/pt/testemunhas-de-jeova/celebracao/Celebra%C3%A7%C3%A3o-da-morte-de-Jesus-2/",
+      "sourceEvidence": "A página oficial de convite informa segunda-feira, 22 de março de 2027.",
+      "meetingImpactRule": "weekday-no-midweek-meeting",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death"
+    },
+    {
+      "event": "memorial",
+      "date": "2028-04-09",
+      "sourceUrl": "https://www.jw.org/pt/testemunhas-de-jeova/celebracao/Celebra%C3%A7%C3%A3o-da-morte-de-Jesus-2/",
+      "sourceEvidence": "A página oficial de convite lista domingo, 9 de abril de 2028.",
+      "meetingImpactRule": "weekend-no-public-talk-or-watchtower-study",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death"
+    },
+    {
+      "event": "memorial",
+      "date": "2029-03-29",
+      "sourceUrl": "https://www.jw.org/pt/testemunhas-de-jeova/celebracao/Celebra%C3%A7%C3%A3o-da-morte-de-Jesus-2/",
+      "sourceEvidence": "A página oficial de convite lista quinta-feira, 29 de março de 2029.",
+      "meetingImpactRule": "weekday-no-midweek-meeting",
+      "displayName": "Celebração da morte de Jesus",
+      "canonicalEvent": "celebration-of-jesus-death"
+    }
+  ],
+  "coverageNotes": {
+    "historicalYearsAdded": [
+      2023
+    ],
+    "meetingTypes": [
+      "midweek",
+      "weekend"
+    ],
+    "languages": [
+      "pt-BR",
+      "en"
+    ],
+    "limitations": [
+      "As entradas de fim de semana validam a associação do estudo de A Sentinela à semana; não representam o programa completo do discurso público.",
+      "A comparação bilíngue tem amostra pequena e não prova equivalência de todos os campos ou idiomas.",
+      "O evento Memorial é um marco de calendário; não se infere automaticamente cancelamento ou alteração da reunião semanal.",
+      "As fontes são referências de páginas oficiais; o teste offline valida consistência dos dados armazenados, não faz scraping ao vivo."
+    ],
+    "publicationAndCalendarNotes": [
+      "A data da Celebração é um evento anual independente da semana editorial da apostila.",
+      "A regra da reunião usa o dia da semana: em dia útil, não há Reunião Vida e Ministério; em sábado/domingo, não há discurso público nem estudo de A Sentinela.",
+      "Datas futuras só são incluídas quando constam de fonte oficial consultada; não calcular por aproximação."
+    ],
+    "historyCoverage2022": {
+      "officialMidweekWeeks": 2,
+      "weeks": [
+        1,
+        13
+      ],
+      "limitation": "São duas semanas confirmadas, não cobertura completa de 2022."
+    },
+    "historyCoverageSummary": {
+      "2022": 2,
+      "2023": 6,
+      "2024": 1,
+      "2025": 4,
+      "2026": 8,
+      "warning": "A soma é um conjunto de referências oficiais confirmadas, não cobertura integral de todas as semanas de cada ano."
+    },
+    "publicationIssueArchive": {
+      "years": [
+        2022,
+        2023
+      ],
+      "issues": 12,
+      "scope": "Edições bimestrais confirmadas; isso comprova arquivo de publicações, não cobertura de todas as semanas."
+    }
+  },
+  "weekendPrograms": [],
+  "weekendProgramPolicy": {
+    "requiredSegments": [
+      "public-talk",
+      "watchtower-study"
+    ],
+    "publicTalkRequiredFields": [
+      "title",
+      "speakerOrSourceEvidence",
+      "duration",
+      "sourceUrl"
+    ],
+    "watchtowerRequiredFields": [
+      "studyNumber",
+      "title",
+      "sourceUrl"
+    ],
+    "note": "Os registros weekendStudies existentes documentam somente o artigo de estudo da Sentinela associado à semana. Não são programas completos de fim de semana e não podem ser promovidos a completos sem discurso público e evidência oficial."
+  },
+  "languageCoverage": {
+    "available": [
+      "pt-BR",
+      "en"
+    ],
+    "target": [
+      "pt-BR",
+      "pt-PT",
+      "en"
+    ],
+    "ptPTStatus": "not-yet-captured",
+    "policy": "Não reaproveitar texto de pt-BR como pt-PT; diferenças lexicais e de edição devem ser registradas com fontes separadas."
+  },
+  "meetingStructureReference": {
+    "version": "S-38-T 8/26",
+    "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/1201038",
+    "sections": [
+      "opening-comments",
+      "treasures-of-gods-word",
+      "apply-yourself-to-the-ministry",
+      "our-christian-life",
+      "final-comments"
+    ],
+    "totalDurationMinutes": 105,
+    "notes": [
+      "A seção Tesouros da Palavra de Deus inclui discurso, joias espirituais e leitura da Bíblia.",
+      "Faça Seu Melhor no Ministério contém designações variáveis.",
+      "Nossa Vida Cristã contém uma ou duas partes e Estudo Bíblico de Congregação.",
+      "Estrutura versionada; não aplicar automaticamente aos programas históricos de 2016-2025 sem a instrução correspondente."
+    ]
+  },
+  "publicationIssues": [
+    {
+      "year": 2022,
+      "period": "janeiro-fevereiro",
+      "publicationCode": "mwb22",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022000",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2022,
+      "period": "março-abril",
+      "publicationCode": "mwb22",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022080",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2022,
+      "period": "maio-junho",
+      "publicationCode": "mwb22",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022160",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2022,
+      "period": "julho-agosto",
+      "publicationCode": "mwb22",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022240",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2022,
+      "period": "setembro-outubro",
+      "publicationCode": "mwb22",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022320",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2022,
+      "period": "novembro-dezembro",
+      "publicationCode": "mwb22",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202022400",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2023,
+      "period": "janeiro-fevereiro",
+      "publicationCode": "mwb23",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202023000",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2023,
+      "period": "março-abril",
+      "publicationCode": "mwb23",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202023080",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2023,
+      "period": "maio-junho",
+      "publicationCode": "mwb23",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202023160",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2023,
+      "period": "julho-agosto",
+      "publicationCode": "mwb23",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202023240",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2023,
+      "period": "setembro-outubro",
+      "publicationCode": "mwb23",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202023320",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    },
+    {
+      "year": 2023,
+      "period": "novembro-dezembro",
+      "publicationCode": "mwb23",
+      "sourceUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/202023400",
+      "sourceKind": "official-publication-issue",
+      "sourceEvidence": "Página de edição da apostila identificada no catálogo oficial da Biblioteca On-line."
+    }
+  ]
+}

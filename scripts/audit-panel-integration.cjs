@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const files=['src/web/panel.js','src/web/overlay.js','src/web/media-panel.js'];
+const api=new Map(); const ws=[];
+for(const rel of files){if(!fs.existsSync(path.join(root,rel)))continue;const s=fs.readFileSync(path.join(root,rel),'utf8');for(const m of s.matchAll(/['"`]((?:\/api\/)[A-Za-z0-9_./{}:-]+)['"`]/g)){const p=m[1];if(!api.has(p))api.set(p,[]);api.get(p).push(rel);}if(/new\s+WebSocket\s*\(/.test(s))ws.push(rel);}
+const rust=fs.readFileSync(path.join(root,'rust-server/src/main.rs'),'utf8');
+const rustPaths=new Set([...rust.matchAll(/\.route\("([^\"]+)"/g)].map(m=>m[1]));
+const entries=[...api].sort((a,b)=>a[0].localeCompare(b[0])).map(([endpoint,consumers])=>({endpoint,consumers:[...new Set(consumers)],rustRoute:rustPaths.has(endpoint),status:rustPaths.has(endpoint)?'route-present':'route-missing'}));
+const report={schema:'meetingpanel-panel-integration-audit-v1',generatedAt:new Date().toISOString(),counts:{uiEndpoints:entries.length,rustRoutePresent:entries.filter(x=>x.rustRoute).length,rustRouteMissing:entries.filter(x=>!x.rustRoute).length,websocketClients:ws.length},websocket:{clients:ws,expectedRustPath:'/api/ws',rustRoutePresent:rustPaths.has('/api/ws')},endpoints:entries,limitations:['Auditoria estática: não executa painel, overlay, servidor nem OBS.','Detecção por strings não resolve URLs construídas dinamicamente.','Rota presente não garante contrato compatível nem resposta correta.']};
+fs.mkdirSync(path.join(root,'reports'),{recursive:true});fs.writeFileSync(path.join(root,'reports/panel-rust-integration.json'),JSON.stringify(report,null,2)+'\n');
+const md=['# Auditoria de integração — painel, overlay e Rust','',`Gerado em: ${report.generatedAt}`,'',`- Endpoints encontrados no código web: **${report.counts.uiEndpoints}**`,`- Rotas encontradas no Rust: **${report.counts.rustRoutePresent}**`,`- Sem rota correspondente: **${report.counts.rustRouteMissing}**`,`- Arquivos com cliente WebSocket: **${report.counts.websocketClients}**`,'','| Endpoint | Arquivos consumidores | Rust |','|---|---|---|',...entries.map(x=>`| \`${x.endpoint}\` | ${x.consumers.join(', ')} | ${x.status} |`),'','## WebSocket','',`- Clientes: ${ws.join(', ')||'nenhum detectado'}`,`- Rota Rust /api/ws: ${rustPaths.has('/api/ws')?'presente':'ausente'}`,'','## Limitações','',...report.limitations.map(x=>`- ${x}`),''];fs.writeFileSync(path.join(root,'reports/panel-rust-integration.md'),md.join('\n'));console.log(JSON.stringify(report.counts,null,2));

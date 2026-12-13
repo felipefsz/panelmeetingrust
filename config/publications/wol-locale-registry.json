@@ -1,0 +1,61 @@
+{
+  "schema": "meetingpanel-wol-locale-registry-v1",
+  "policy": "Não traduzir slugs nem presumir que IDs de rota/publicação são iguais entre idiomas. Usar perfis verificados e descobrir páginas por catálogo/pesquisa oficial.",
+  "languages": {
+    "pt-BR": {
+      "localePath": "pt",
+      "routeId": "r5",
+      "publicationId": "lp-t",
+      "displayName": "Português (Brasil)"
+    },
+    "pt-PT": {
+      "localePath": "pt-PT",
+      "routeId": "r296",
+      "publicationId": "lp-tpo",
+      "displayName": "Português (Portugal)"
+    },
+    "en": {
+      "localePath": "en",
+      "routeId": "r1",
+      "publicationId": "lp-e",
+      "displayName": "English"
+    }
+  },
+  "publications": {
+    "midweekWorkbook": {
+      "canonicalTitle": "Nossa Vida e Ministério Cristão — Apostila da Reunião",
+      "historicalTitle": "Nossa Vida e Ministério Cristão — Apostila do Mês",
+      "publicationCodePattern": "mwb{yy}",
+      "yearsKnownInPtBr": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "catalogUrl": "https://wol.jw.org/pt/wol/library/r5/lp-t/todas-as-publica%C3%A7%C3%B5es/apostilas/nossa-vida-e-minist%C3%A9rio-crist%C3%A3o-apostila-do-m%C3%AAs-2023",
+      "resolution": "Use mwbYY publication code and the locale profile; resolve month/issue through the official library instead of composing a translated slug."
+    },
+    "dailyText": {
+      "canonicalTitle": "Examine as Escrituras Diariamente",
+      "annualDocumentIdPattern": "1102026{editionSuffix}",
+      "known2026DocumentId": "1102026202",
+      "dailyRoutePattern": "https://wol.jw.org/{localePath}/wol/dt/{routeId}/{publicationId}/{yyyy}/{m}/{d}",
+      "resolution": "The daily route is locale-aware. Annual edition IDs and localized book titles must be discovered from the official library; never infer them from another language.",
+      "providedExampleUrl": "https://www.jw.org/finder?wtlocale=T&docid=1102026203&srctype=wol&srcid=share&par=6",
+      "providedExampleNote": "Exemplo fornecido pelo usuário. Preservar o docid e o locale originais; não transformar o identificador em padrão para outros idiomas/anos.",
+      "editionCatalogUrl": "https://wol.jw.org/pt/wol/library/r5/lp-t/todas-as-publica%C3%A7%C3%B5es/brochuras-e-livretos/examine-as-escrituras"
+    },
+    "meetingInstructions": {
+      "canonicalTitle": "Instruções para a reunião Nossa Vida e Ministério Cristão",
+      "ptBrUrl": "https://wol.jw.org/pt/wol/d/r5/lp-t/1201038",
+      "resolution": "Treat this as a versioned official reference; verify its edition/date before using its meeting rules."
+    }
+  }
+}
