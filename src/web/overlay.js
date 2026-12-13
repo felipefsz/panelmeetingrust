@@ -1044,12 +1044,10 @@ function renderVideoState(video, visible) {
     scene.classList.remove("is-entering", "is-exiting");
     const newSession = mounted || activeVideoSession !== video.sessionId;
     const sourceChanged = !newSession && overlayVideoElement.dataset.sourceUrl !== mediaUrl;
-    const posterUrl = resolveMediaUrl(video.poster);
-    if (posterUrl) {
-        if (overlayVideoElement.poster !== posterUrl) overlayVideoElement.poster = posterUrl;
-    } else if (overlayVideoElement.hasAttribute("poster")) {
-        overlayVideoElement.removeAttribute("poster");
-    }
+    // Posters are thumbnails for the media library/panel, not OBS playback.
+    // Never attach one to the overlay video: resolving an empty value against
+    // the page URL would otherwise produce overlay.html as an unintended poster.
+    overlayVideoElement.removeAttribute("poster");
     activeVideoRemoteUrl = remoteUrl;
     activeVideoLocalUrl = localUrl;
     if (newSession || sourceChanged) {
