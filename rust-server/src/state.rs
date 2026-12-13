@@ -413,7 +413,16 @@ impl AppState {
             "cover" | "timer" => { overlay.insert("visible".into(),json!(true)); overlay.insert("mode".into(),json!(action)); overlay.insert("activeSpeakerIndices".into(),json!([])); }
             "hide" => { overlay.insert("visible".into(),json!(false)); overlay.insert("activeSpeakerIndices".into(),json!([])); }
             "qr" => {
-                if overlay.get("resource").and_then(|r|r.get("url")).and_then(Value::as_str).unwrap_or("").trim().is_empty() { return Err("Informe um link válido antes de exibir o código QR.".into()); }
+                let raw_url = overlay.get("resource").and_then(|r|r.get("url")).and_then(Value::as_str).unwrap_or("").trim();
+                let valid_url = reqwest::Url::parse(raw_url).ok().filter(|url| {
+                    matches!(url.scheme(), "http" | "https")
+                        && url.host_str().is_some()
+                        && url.username().is_empty()
+                        && url.password().is_none()
+                }).is_some();
+                if !valid_url {
+                    return Err("Informe um link HTTP ou HTTPS válido antes de exibir o código QR.".into());
+                }
                 overlay.insert("visible".into(),json!(true)); overlay.insert("mode".into(),json!("qr")); overlay.insert("activeSpeakerIndices".into(),json!([]));
             }
             "part" => {
