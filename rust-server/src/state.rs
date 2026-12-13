@@ -515,12 +515,13 @@ impl AppState {
                 } else if incoming.get("imageUrl").and_then(Value::as_str).map(str::trim).filter(|v|!v.is_empty()).is_some() {
                     return Err("O download de imagens por URL será migrado na próxima etapa. Envie o arquivo de imagem por enquanto.".into());
                 }
-                let program = state.pointer_mut("/meeting/program").and_then(Value::as_array_mut).unwrap();
-                let next_number=program.len()+1;
-                part["number"]=json!(next_number);
-                program.push(part);
-                let new_id = program.last().and_then(|p| p.get("id")).cloned().unwrap_or(Value::Null);
-                drop(program);
+                let new_id = {
+                    let program = state.pointer_mut("/meeting/program").and_then(Value::as_array_mut).unwrap();
+                    let next_number=program.len()+1;
+                    part["number"]=json!(next_number);
+                    program.push(part);
+                    program.last().and_then(|p| p.get("id")).cloned().unwrap_or(Value::Null)
+                };
                 if state.get("settings").is_some() {
                     if incoming.pointer("/display/qr").and_then(Value::as_bool)==Some(true) { push_unique(&mut state["settings"]["partQrIds"], new_id.clone()); }
                     if incoming.pointer("/display/image").and_then(Value::as_bool)==Some(false) { push_unique(&mut state["settings"]["partImageHiddenIds"], new_id.clone()); }
@@ -529,31 +530,31 @@ impl AppState {
             }
             "update" => {
                 let id = incoming.get("id").and_then(Value::as_str).unwrap_or("");
-                let program = state.pointer_mut("/meeting/program").and_then(Value::as_array_mut).unwrap();
-                let part = program.iter_mut().find(|p| p.get("id").and_then(Value::as_str)==Some(id))
-                    .ok_or_else(|| "A parte selecionada não foi encontrada.".to_string())?;
-                for (field, max) in [("title",240usize),("duration",20),("detail",800)] {
-                    if let Some(value) = incoming.get(field).and_then(Value::as_str) { part[field] = json!(value.trim().chars().take(max).collect::<String>()); }
-                }
-                if let Some(section) = incoming.get("section").and_then(Value::as_str) {
-                    part["section"] = json!(section.trim().chars().take(120).collect::<String>().to_uppercase());
-                    part["sectionKey"] = json!(section_key(section));
-                }
-                if let Some(display) = incoming.get("display").and_then(Value::as_object) {
-                    if !part.get("display").map(Value::is_object).unwrap_or(false) { part["display"]=json!({}); }
-                    for key in ["title", "duration", "detail", "image", "qr", "study"] {
-                        if let Some(value)=display.get(key).and_then(Value::as_bool) { part["display"][key]=json!(value); }
+                {
+                    let program = state.pointer_mut("/meeting/program").and_then(Value::as_array_mut).unwrap();
+                    let part = program.iter_mut().find(|p| p.get("id").and_then(Value::as_str)==Some(id))
+                        .ok_or_else(|| "A parte selecionada não foi encontrada.".to_string())?;
+                    for (field, max) in [("title",240usize),("duration",20),("detail",800)] {
+                        if let Some(value) = incoming.get(field).and_then(Value::as_str) { part[field] = json!(value.trim().chars().take(max).collect::<String>()); }
+                    }
+                    if let Some(section) = incoming.get("section").and_then(Value::as_str) {
+                        part["section"] = json!(section.trim().chars().take(120).collect::<String>().to_uppercase());
+                        part["sectionKey"] = json!(section_key(section));
+                    }
+                    if let Some(display) = incoming.get("display").and_then(Value::as_object) {
+                        if !part.get("display").map(Value::is_object).unwrap_or(false) { part["display"]=json!({}); }
+                        for key in ["title", "duration", "detail", "image", "qr", "study"] {
+                            if let Some(value)=display.get(key).and_then(Value::as_bool) { part["display"][key]=json!(value); }
+                        }
+                    }
+                    apply_program_extras(part, incoming)?;
+                    if let Some(data_url)=incoming.get("imageData").and_then(Value::as_str).filter(|v|!v.trim().is_empty()) {
+                        part["imagePath"]=json!(self.save_custom_image(data_url).await?);
+                        part["imageSourceUrl"]=json!("");
+                    } else if incoming.get("imageUrl").and_then(Value::as_str).map(str::trim).filter(|v|!v.is_empty()).is_some() {
+                        return Err("O download de imagens por URL será migrado na próxima etapa. Envie o arquivo de imagem por enquanto.".into());
                     }
                 }
-                apply_program_extras(part, incoming)?;
-                if let Some(data_url)=incoming.get("imageData").and_then(Value::as_str).filter(|v|!v.trim().is_empty()) {
-                    part["imagePath"]=json!(self.save_custom_image(data_url).await?);
-                    part["imageSourceUrl"]=json!("");
-                } else if incoming.get("imageUrl").and_then(Value::as_str).map(str::trim).filter(|v|!v.is_empty()).is_some() {
-                    return Err("O download de imagens por URL será migrado na próxima etapa. Envie o arquivo de imagem por enquanto.".into());
-                }
-                let _ = part;
-                drop(program);
                 // Atualiza as listas de preferências de exibição somente quando
                 // a propriedade foi explicitamente enviada.
                 if let Some(display) = incoming.get("display").and_then(Value::as_object) {
@@ -569,12 +570,13 @@ impl AppState {
             }
             "delete" => {
                 let id = incoming.get("id").and_then(Value::as_str).unwrap_or("");
-                let program = state.pointer_mut("/meeting/program").and_then(Value::as_array_mut).unwrap();
-                let before=program.len();
-                program.retain(|p|p.get("id").and_then(Value::as_str)!=Some(id));
-                if before==program.len() { return Err("A parte selecionada não foi encontrada.".into()); }
-                let first_id=program.first().and_then(|p|p.get("id")).cloned().unwrap_or(json!(""));
-                drop(program);
+                let first_id = {
+                    let program = state.pointer_mut("/meeting/program").and_then(Value::as_array_mut).unwrap();
+                    let before=program.len();
+                    program.retain(|p|p.get("id").and_then(Value::as_str)!=Some(id));
+                    if before==program.len() { return Err("A parte selecionada não foi encontrada.".into()); }
+                    program.first().and_then(|p|p.get("id")).cloned().unwrap_or(json!(""))
+                };
                 if state.pointer("/overlay/selectedPartId").and_then(Value::as_str)==Some(id) {
                     state["overlay"]["selectedPartId"]=first_id.clone();
                 }
