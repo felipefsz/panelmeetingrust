@@ -78,9 +78,26 @@ async function updateSettings(settings) {
         headless: true
     });
     const errors = [];
+    const badResponses = [];
     const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
     page.on("pageerror", error => errors.push(error.message));
-    page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+    page.on("response", async response => {
+        if (response.status() < 400) return;
+        let body = "";
+        try { body = (await response.text()).slice(0, 1200); } catch {}
+        badResponses.push({
+            status: response.status(),
+            method: response.request().method(),
+            url: response.url(),
+            body
+        });
+    });
+    page.on("console", message => {
+        if (message.type() !== "error") return;
+        const text = message.text();
+        if (/Failed to load resource: the server responded with a status of 400/i.test(text)) return;
+        errors.push(text);
+    });
     try {
         await page.goto(`${base}/panel.html`, { waitUntil: "domcontentloaded" });
         await page.waitForFunction(() => {
@@ -194,6 +211,7 @@ async function updateSettings(settings) {
         await page.click("#cancelSettings");
         await page.waitForFunction(() => document.querySelector("#settingsDialog")?.open !== true);
 
+        assert.deepEqual(badResponses, [], `Operation HTTP errors: ${JSON.stringify(badResponses)}`);
         assert.deepEqual(errors, [], `Operation browser errors: ${errors.join("; ")}`);
         console.log("PASS: search, preflight, multiview, timeline, operation settings and form metadata");
     }
