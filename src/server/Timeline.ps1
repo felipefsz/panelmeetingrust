@@ -679,24 +679,6 @@ function Start-PartTimerAfterHide {
     $timeline.mediaSessionId = ''
     return $true
 }
-) { $officialOpeningSeconds = [int]$officialValue }
-    [void]$events.Add([pscustomobject]@{
-        id = 'opening-comments'
-        kind = 'opening'
-        title = (Get-SourceLabel -Name 'initialComments' -Fallback 'Comentários iniciais')
-        sectionKey = 'opening'
-        partId = ''
-        sourceId = ''
-        occurrence = 0
-        order = $commentsOrder
-        durationSeconds = if ($officialOpeningSeconds -gt 0) { $officialOpeningSeconds } else { [Math]::Max(30, [int]$script:State.settings.timelineOpeningSeconds) }
-        durationKnown = $true
-        optional = $false
-        sourceOrder = $commentsOrder
-    })
-    foreach ($song in $songs) { [void]$events.Add($song) }
-    return @($events | Where-Object { $_.id } | Sort-Object @{ Expression = { [double]$_.order } }, @{ Expression = { if ($_.kind -eq 'song') { 0 } elseif ($_.kind -eq 'opening') { 1 } else { 2 } } }, @{ Expression = { [int]$_.occurrence } })
-}
 
 function Sync-TimelineSchedule {
     $timeline = Get-TimelineState
