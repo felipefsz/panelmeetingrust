@@ -2755,7 +2755,12 @@ async fn websocket_session(mut socket: WebSocket, ctx: ServerContext) {
             },
             incoming = socket.recv() => match incoming {
                 Some(Ok(Message::Ping(bytes))) => { if socket.send(Message::Pong(bytes)).await.is_err() { break; } }
-                Some(Ok(Message::Close(_))) | None => break,
+                Some(Ok(Message::Close(frame))) => {
+                    // Complete the WebSocket close handshake before dropping the socket.
+                    let _ = socket.send(Message::Close(frame)).await;
+                    break;
+                }
+                None => break,
                 Some(Err(err)) => { error!(%err, "erro no WebSocket"); break; }
                 _ => {}
             }
