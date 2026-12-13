@@ -1455,8 +1455,9 @@ async fn resolve_weekly_meeting_preview(year: i32, week: u32, profile: &Value, c
                 if details.get("resolved").and_then(Value::as_bool) == Some(true) {
                     let document_id = details.get("documentId").cloned().unwrap_or(Value::Null);
                     let mut details = details;
-                    if let Some(image_url) = details.get("chapterImageUrl").and_then(Value::as_str).filter(|v| !v.is_empty()) {
-                        match download_study_image(&client, cache_root, image_url).await {
+                    let image_url = details.get("chapterImageUrl").and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_owned);
+                    if let Some(image_url) = image_url {
+                        match download_study_image(&client, cache_root, &image_url).await {
                             Ok(Some((relative_path, bytes, content_type))) => {
                                 details["imagePath"] = Value::String(relative_path.clone());
                                 details["imageValidated"] = Value::Bool(true);
@@ -1464,7 +1465,7 @@ async fn resolve_weekly_meeting_preview(year: i32, week: u32, profile: &Value, c
                                 details["imageContentType"] = Value::String(content_type);
                                 let image_title = details.get("title").and_then(Value::as_str).unwrap_or("").to_string();
                                 let image_book = details.get("book").and_then(Value::as_str).unwrap_or("").to_string();
-                                details["images"] = json!([{"path":relative_path,"sourceUrl":image_url,"title":image_title,"description":image_title,"caption":image_title,"groupTitle":image_book,"role":"study-image","sourceOrder":0,"displayOrder":0,"occurrence":1}]);
+                                details["images"] = json!([{"path":relative_path,"sourceUrl":image_url.clone(),"title":image_title,"description":image_title,"caption":image_title,"groupTitle":image_book,"role":"study-image","sourceOrder":0,"displayOrder":0,"occurrence":1}]);
                                 study_images_downloaded += 1;
                             }
                             Ok(None) => {}
