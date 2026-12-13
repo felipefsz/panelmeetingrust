@@ -10,7 +10,7 @@ use axum::{
     Json, Router,
 };
 use serde_json::{json, Value};
-use futures_util::StreamExt;
+use futures_util::{SinkExt, StreamExt};
 use sha1::{Digest, Sha1};
 use tokio::io::AsyncWriteExt;
 use chrono::Datelike;
@@ -2755,9 +2755,10 @@ async fn websocket_session(mut socket: WebSocket, ctx: ServerContext) {
             },
             incoming = socket.recv() => match incoming {
                 Some(Ok(Message::Ping(bytes))) => { if socket.send(Message::Pong(bytes)).await.is_err() { break; } }
-                Some(Ok(Message::Close(frame))) => {
-                    // Complete the WebSocket close handshake before dropping the socket.
-                    let _ = socket.send(Message::Close(frame)).await;
+                Some(Ok(Message::Close(_))) => {
+                    // Tungstenite queues the close reply while reading the peer's close frame.
+                    // Flush that queued reply before dropping the connection.
+                    let _ = socket.flush().await;
                     break;
                 }
                 None => break,
