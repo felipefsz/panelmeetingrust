@@ -148,9 +148,28 @@ async function updateSettings(settings) {
                 const air = await fetch("/api/action", { method: "POST", headers, body: JSON.stringify({ action: "part", partId: activeId }) });
                 if (!air.ok) throw new Error(`part action failed: ${air.status}`);
                 const current = await (await fetch("/api/state", { cache: "reload" })).json();
-                const overlay = { ...current.overlay, selectedPartId: selectedId, activePartId: activeId };
+                // Keep PROGRAM explicitly on air while changing only the selected
+                // PREVIEW part. This makes the isolation assertion independent of
+                // any stale visibility/mode values returned by the prior action.
+                const overlay = {
+                    ...current.overlay,
+                    visible: true,
+                    mode: "part",
+                    selectedPartId: selectedId,
+                    activePartId: activeId
+                };
                 const selection = await fetch("/api/state", { method: "POST", headers, body: JSON.stringify({ overlay }) });
                 if (!selection.ok) throw new Error(`selection failed: ${selection.status}`);
+                const confirmed = await (await fetch("/api/state", { cache: "reload" })).json();
+                if (confirmed.overlay?.visible !== true || confirmed.overlay?.mode !== "part"
+                    || confirmed.overlay?.activePartId !== activeId || confirmed.overlay?.selectedPartId !== selectedId) {
+                    throw new Error(`Unexpected multiview fixture state: ${JSON.stringify({
+                        visible: confirmed.overlay?.visible,
+                        mode: confirmed.overlay?.mode,
+                        activePartId: confirmed.overlay?.activePartId,
+                        selectedPartId: confirmed.overlay?.selectedPartId
+                    })}`);
+                }
             }, { activeId: distinctParts[0].id, selectedId: distinctParts[1].id });
             await page.waitForFunction(({ activeId, selectedId }) => state?.overlay?.activePartId === activeId
                 && state?.overlay?.selectedPartId === selectedId, { activeId: distinctParts[0].id, selectedId: distinctParts[1].id });
