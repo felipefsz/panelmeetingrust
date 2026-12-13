@@ -1,10 +1,10 @@
 "use strict";
 
 // Song <-> timeline coupling. Simulates the OBS overlay sending video telemetry.
-// Needs the panel server running (PANEL_TEST_URL, default http://127.0.0.1:9387).
 const assert = require("node:assert/strict");
+const { startIsolatedPanel } = require("./isolated-panel.cjs");
 
-const base = process.env.PANEL_TEST_URL || "http://127.0.0.1:9387";
+let base;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function api(path, body) {
@@ -29,6 +29,9 @@ const telemetry = (video, currentTime, status = "playing") => api("/api/video", 
 });
 
 (async () => {
+  const server = await startIsolatedPanel();
+  base = server.base;
+  try {
   const initial = await state();
   const songs = (initial.meeting.mediaLibrary || []).filter((item) => item.role === "song" && Number(item.duration) > 60);
   assert.ok(songs.length >= 1, "the meeting needs at least one song with a known duration");
@@ -98,4 +101,5 @@ const telemetry = (video, currentTime, status = "playing") => api("/api/video", 
 
   await api("/api/timer", { action: "reset" });
   console.log("Song timeline coupling checks passed.");
+  } finally { await server.close(); }
 })().catch((error) => { console.error(error); process.exit(1); });
