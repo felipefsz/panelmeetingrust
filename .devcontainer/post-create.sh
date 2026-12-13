@@ -10,6 +10,12 @@ echo "== MeetingPanel: instalando dependências do navegador Playwright =="
 sudo npx playwright install-deps chromium
 npx playwright install chromium
 
+echo "== MeetingPanel: verificando dependências Rust =="
+cargo check --manifest-path rust-server/Cargo.toml
+
+echo "== MeetingPanel: executando teste Python da playlist =="
+python3 -m unittest discover -s tests -p test_jwlplaylist_inspector.py
+
 echo
 echo "Ambiente de desenvolvimento preparado."
 echo "Node: $(node --version)"
