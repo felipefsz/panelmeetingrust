@@ -26,8 +26,14 @@ async function startIsolatedPanel() {
   const root = path.resolve(__dirname, "..");
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "meetingpanel-test-"));
   const seed = JSON.parse(fs.readFileSync(path.join(root, "seed", "week-2026-36.json"), "utf8"));
+  seed.type = "weekend";
+  seed.openingSong = { number: 158, title: "Cântico de abertura", sourceId: "fixture-song-source-1", duration: 120 };
+  seed.songs = [
+    { number: 62, title: "Cântico intermediário", sourceId: "fixture-song-source-2", occurrence: 1, duration: 120 },
+    { number: 159, title: "Cântico final", sourceId: "fixture-song-source-3", occurrence: 2, duration: 120 }
+  ];
   seed.mediaLibrary = [{
-    id: "fixture-song-1", sourceId: "fixture-song-source-1", type: "video",
+    id: "fixture-song-1", sourceId: "fixture-song-source-1", number: 158, type: "video",
     source: "official", role: "song", title: "Fixture song", url: "https://example.com/fixture-song.mp4",
     duration: 120, available: true, sortOrder: 0
   }];
