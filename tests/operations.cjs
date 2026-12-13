@@ -44,11 +44,27 @@ async function updateSettings(settings) {
     assert(["exclude", "indeterminate"].includes(initial.settings.timelineUnknownPolicy));
     assert(initial.settings.timelinePacingToleranceSeconds >= 5 && initial.settings.timelinePacingToleranceSeconds <= 300);
     assert(initial.settings.timelinePacingWarningSeconds >= initial.settings.timelinePacingToleranceSeconds && initial.settings.timelinePacingWarningSeconds <= 1800);
-    assert(Array.isArray(initial.operation?.timeline?.schedule) && initial.operation.timeline.schedule.some((item) => item.id === "opening-comments"));
-    assert.equal(initial.operation.timeline.schedule.find((item) => item.id === "opening-comments")?.durationSeconds, initial.settings.timelineOpeningSeconds);
-    assert.equal(initial.operation.timeline.schedule[0]?.isOpening, true);
-    assert.equal(initial.operation.timeline.schedule[1]?.id, "opening-comments");
-    assert.equal(initial.operation.timeline.schedule.filter((item) => item.isOpening === true).length, 1);
+    const schedule = initial.operation?.timeline?.schedule;
+    assert(Array.isArray(schedule), "Operation timeline schedule is missing");
+    assert.equal(schedule.filter((item) => item.isOpening === true).length, 1,
+        "The schedule must contain exactly one opening song");
+
+    if (initial.meeting?.type === "weekend") {
+        // Current official weekend format starts with the opening song and does
+        // not include the midweek-only opening comments segment.
+        assert.equal(schedule[0]?.isOpening, true);
+        assert.notEqual(schedule[1]?.id, "opening-comments");
+        assert.equal(schedule.some((item) => item.id === "opening-comments"), false);
+    } else {
+        const openingComments = schedule.find((item) => item.id === "opening-comments");
+        assert(openingComments, "Midweek schedule must include opening comments");
+        const expectedOpeningSeconds = Number(initial.meeting?.openingCommentsSeconds) > 0
+            ? Number(initial.meeting.openingCommentsSeconds)
+            : initial.settings.timelineOpeningSeconds;
+        assert.equal(openingComments.durationSeconds, expectedOpeningSeconds);
+        assert.equal(schedule[0]?.isOpening, true);
+        assert.equal(schedule[1]?.id, "opening-comments");
+    }
 
     const preflight = await json("/api/preflight");
     assert.equal(preflight.ok, true);
