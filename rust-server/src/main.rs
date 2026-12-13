@@ -90,7 +90,7 @@ async fn main() -> anyhow::Result<()> {
         .nest_service("/cache", ServeDir::new(cache_dir))
         .fallback_service(ServeDir::new(web_dir))
         .layer(TraceLayer::new_for_http())
-        .with_state(context);
+        .with_state(context.clone());
 
     let host = env::var("MEETINGPANEL_HOST").unwrap_or_else(|_| "127.0.0.1".into());
     let port: u16 = env::var("MEETINGPANEL_PORT").ok().and_then(|v| v.parse().ok()).unwrap_or(3210);
