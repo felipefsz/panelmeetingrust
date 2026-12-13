@@ -15,7 +15,7 @@ function New-Part($Id, $Minutes) { [pscustomobject]@{ id = $Id; title = $Id; dur
 function New-Song($Number, $Occurrence, $Duration = 180) { [pscustomobject]@{ number = $Number; occurrence = $Occurrence; duration = $Duration; title = "Cântico $Number" } }
 function Get-Ids($Schedule) { @($Schedule | ForEach-Object { $_.id }) -join ' > ' }
 
-# 1. Weekend: no opening comments; songs sit between the program blocks.
+# 1. Weekend: opening comments follow the opening song and precede the public talk.
 $script:State = [pscustomobject]@{
     settings = [pscustomobject]@{ timelineOpeningSeconds = 300 }
     meeting = [pscustomobject]@{
@@ -23,12 +23,16 @@ $script:State = [pscustomobject]@{
         program = @((New-Part 'talk' 30), (New-Part 'study' 60))
         openingSong = New-Song 158 0
         songs = @((New-Song 62 1), (New-Song 159 2))
+        openingCommentsSeconds = 90
     }
 }
 $weekend = @(Get-MeetingTimelineSchedule)
 $order = Get-Ids $weekend
-Assert-True ($order -eq 'official-song:0:158 > talk > official-song:1:62 > study > official-song:2:159') "weekend order was: $order"
-Assert-True (-not ($weekend | Where-Object { $_.id -eq 'opening-comments' })) 'weekend has no opening comments'
+Assert-True ($order -eq 'official-song:0:158 > opening-comments > talk > official-song:1:62 > study > official-song:2:159') "weekend order was: $order"
+Assert-True (($weekend | Where-Object { $_.id -eq 'opening-comments' }).durationSeconds -eq 90) 'weekend official opening duration must win'
+$script:State.meeting.openingCommentsSeconds = 0
+$weekend = @(Get-MeetingTimelineSchedule)
+Assert-True (($weekend | Where-Object { $_.id -eq 'opening-comments' }).durationSeconds -eq 300) 'weekend setting is the fallback'
 Assert-True (($weekend | Where-Object { $_.id -eq 'talk' }).durationSeconds -eq 1800) 'public talk lasts 30 minutes'
 
 # 2. Midweek: opening comments take their length from the official page, else from the setting.
