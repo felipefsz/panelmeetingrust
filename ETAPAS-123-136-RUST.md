@@ -96,3 +96,13 @@ node scripts/migration-readiness.cjs
 8. Testar importação JW Library com vídeo local, poster e referência oficial.
 
 **Conclusão:** as etapas implementam ferramentas de captura, auditoria, calendário e critérios de evidência. Não declaram cobertura histórica completa, programas completos de fim de semana nem paridade de runtime.
+
+
+## Complemento operacional — captura em lote
+
+- `scripts/capture-weekly-range.cjs` seleciona somente referências já presentes no corpus e com URL oficial de página de programa.
+- Rotas `/wol/dt/` são excluídas porque representam texto diário, não a página do programa da reunião.
+- `--dry-run` permite revisar URLs, idioma e semana antes de acessar a rede; `--year` e `--language` limitam o lote.
+- A execução real chama o capturador existente em sequência e grava `reports/weekly-capture-batch.json` com sucessos e falhas por semana.
+- Exemplo: `node scripts/capture-weekly-range.cjs --year 2026 --dry-run`; depois de revisar o resultado, remova `--dry-run` para capturar.
+- A ferramenta não fabrica links para semanas ausentes e não confunde páginas de texto diário com programas semanais.

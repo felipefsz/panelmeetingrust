@@ -42,7 +42,7 @@
     "test:ux": "node .\\tests\\route-ux.cjs",
     "test:performance": "node .\\tests\\performance.cjs",
     "test:audit": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tests\\playback-state.ps1 && node .\\tests\\media-audit.cjs",
-    "test:all": "npm run check && npm run test:layout && npm run test:appinfo && npm run test:sources && npm run test:catalog && npm run test:songs && npm run test:covers && npm run test:issue && npm run test:schedule && npm run test:download && npm run test:media && npm run test:motion && npm run test:audit && npm run test:timeline && npm run test:parts && npm run test:uikit && npm run test:ux && npm run test:performance && npm run test:ui && npm run test:design && npm run test:navigation && npm run test:operations && npm run test:rust-contract && npm run test:overlay-media && npm run test:media-lifecycle && npm run test:meeting-parity && npm run test:meeting-parity-advanced && npm run test:migration-audits && npm run test:weekly-history && npm run test:media-part-discovery && npm run test:weekly-program-corpus && npm run test:weekly-html-diagnostic && npm run report:migration-readiness && npm run test:weekly-readiness && npm run test:weekly-calendar && npm run test:wol-publications && npm run test:weekend-program-audit && npm run test:weekly-media-audit && npm run test:weekly-real-parity && npm run audit:legacy-111-122 && npm run test:daily-text-edition && npm run test:stages-123-136",
+    "test:all": "npm run check && npm run test:layout && npm run test:appinfo && npm run test:sources && npm run test:catalog && npm run test:songs && npm run test:covers && npm run test:issue && npm run test:schedule && npm run test:download && npm run test:media && npm run test:motion && npm run test:audit && npm run test:timeline && npm run test:parts && npm run test:uikit && npm run test:ux && npm run test:performance && npm run test:ui && npm run test:design && npm run test:navigation && npm run test:operations && npm run test:rust-contract && npm run test:overlay-media && npm run test:media-lifecycle && npm run test:meeting-parity && npm run test:meeting-parity-advanced && npm run test:migration-audits && npm run test:weekly-history && npm run test:media-part-discovery && npm run test:weekly-program-corpus && npm run test:weekly-html-diagnostic && npm run report:migration-readiness && npm run test:weekly-readiness && npm run test:weekly-calendar && npm run test:wol-publications && npm run test:weekend-program-audit && npm run test:weekly-media-audit && npm run test:weekly-real-parity && npm run audit:legacy-111-122 && npm run test:daily-text-edition && npm run test:stages-123-136 && npm run test:weekly-capture-range",
     "test:rust-contract": "node ./tests/rust-contract.cjs && node ./tests/rust-compatibility.cjs",
     "test:overlay-media": "node ./tests/overlay-media-playback.cjs",
     "test:media-lifecycle": "node ./tests/media-lifecycle.cjs",
@@ -84,7 +84,9 @@
     "inspect:daily-text-edition": "node ./scripts/inspect-daily-text-edition.cjs",
     "capture:wol-publication": "node ./scripts/capture-wol-publication.cjs",
     "audit:stages-123-136": "node ./scripts/etapas-123-136-audit.cjs",
-    "test:stages-123-136": "node ./tests/etapas-123-136-audit.cjs"
+    "test:stages-123-136": "node ./tests/etapas-123-136-audit.cjs",
+    "capture:weekly-range": "node ./scripts/capture-weekly-range.cjs",
+    "test:weekly-capture-range": "node ./tests/weekly-capture-range.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
