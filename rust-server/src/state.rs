@@ -569,7 +569,6 @@ impl AppState {
                 program.retain(|p|p.get("id").and_then(Value::as_str)!=Some(id));
                 if before==program.len() { return Err("A parte selecionada não foi encontrada.".into()); }
                 let first_id=program.first().and_then(|p|p.get("id")).cloned().unwrap_or(json!(""));
-                drop(program);
                 if state.pointer("/overlay/selectedPartId").and_then(Value::as_str)==Some(id) {
                     state["overlay"]["selectedPartId"]=first_id.clone();
                 }
