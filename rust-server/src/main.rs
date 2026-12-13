@@ -3174,6 +3174,7 @@ mod weekend_preview_tests {
 }
 
 mod weekly_cache_tests {
+    use super::*;
 
     #[test]
     fn iso_week_validation_accepts_real_week_53_and_rejects_nonexistent_week_53() {
