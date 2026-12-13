@@ -1455,8 +1455,9 @@ async fn resolve_weekly_meeting_preview(year: i32, week: u32, profile: &Value, c
                 if details.get("resolved").and_then(Value::as_bool) == Some(true) {
                     let document_id = details.get("documentId").cloned().unwrap_or(Value::Null);
                     let mut details = details;
-                    if let Some(image_url) = details.get("chapterImageUrl").and_then(Value::as_str).filter(|v| !v.is_empty()) {
-                        match download_study_image(&client, cache_root, image_url).await {
+                    let chapter_image_url = details.get("chapterImageUrl").and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_string);
+                    if let Some(image_url) = chapter_image_url {
+                        match download_study_image(&client, cache_root, &image_url).await {
                             Ok(Some((relative_path, bytes, content_type))) => {
                                 details["imagePath"] = Value::String(relative_path.clone());
                                 details["imageValidated"] = Value::Bool(true);
